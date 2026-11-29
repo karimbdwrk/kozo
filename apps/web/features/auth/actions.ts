@@ -19,6 +19,15 @@ import { fromAuthError, fromZodError, type ActionState } from "./action-state";
 
 const TOTP_ISSUER = "Kozo";
 
+// Supabase returns the QR code as a raw, unencoded SVG data URL (with a trailing
+// newline), which next/image rejects. Re-encode it into a valid data URL.
+const RAW_SVG_PREFIX = /^data:image\/svg\+xml;(?:charset=)?utf-8,/;
+
+function toQrCodeDataUrl(qrCode: string): string {
+  const svg = qrCode.replace(RAW_SVG_PREFIX, "").trim();
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 async function siteOrigin(): Promise<string> {
   const h = await headers();
   const origin = h.get("origin");
@@ -124,7 +133,8 @@ export async function startMfaEnrollment(): Promise<ActionState> {
   // Abandoned attempts leave unverified factors: remove them first.
   for (const factor of factors.all) {
     if (factor.factor_type === "totp" && factor.status === "unverified") {
-      await supabase.auth.mfa.unenroll({ factorId: factor.id });
+      const { error: unenrollError } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+      if (unenrollError) return fromAuthError(unenrollError);
     }
   }
 
@@ -137,7 +147,11 @@ export async function startMfaEnrollment(): Promise<ActionState> {
 
   return {
     error: null,
-    data: { factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret },
+    data: {
+      factorId: data.id,
+      qrCode: toQrCodeDataUrl(data.totp.qr_code),
+      secret: data.totp.secret,
+    },
   };
 }
 
