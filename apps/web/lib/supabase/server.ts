@@ -3,11 +3,15 @@ import "server-only";
 import type { Database } from "@kozo/shared";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 import { publicEnv } from "@/lib/env";
 
 // Supabase client acting AS THE USER (RLS applies). One per request.
 export async function createClient() {
+  // Session work is per request and reads the clock (token expiry): keep it out
+  // of prerendering and runtime prefetches, which forbid Date.now().
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(
