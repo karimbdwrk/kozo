@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
+import { withUniwind } from "uniwind";
 
 import { t } from "@/lib/i18n";
+
+// Third-party components ignore className until wrapped (UniWind only styles RN core).
+const SafeAreaView = withUniwind(RNSafeAreaView);
 
 export function Screen({
   title,
