@@ -66,7 +66,8 @@ export const fr = {
   "auth.forgotPassword.submit": "Envoyer le lien",
 
   "auth.setPassword.title": "Choisir un mot de passe",
-  "auth.setPassword.description": "Choisissez le mot de passe de votre compte.",
+  "auth.setPassword.description":
+    "Vérifiez votre nom, puis choisissez le mot de passe de votre compte.",
   "auth.setPassword.submit": "Enregistrer",
 
   "auth.mfaEnroll.title": "Activer la double authentification",

@@ -14,16 +14,27 @@ describe("inviteMemberSchema", () => {
     expect(
       inviteMemberSchema.parse({
         email: " Ada@Example.FR ",
+        firstName: " Ada ",
+        lastName: "Lovelace",
         roleId: ROLE,
         companyId: "",
         funderId: "",
       }),
-    ).toEqual({ email: "ada@example.fr", roleId: ROLE, companyId: null, funderId: null });
+    ).toEqual({
+      email: "ada@example.fr",
+      firstName: "Ada",
+      lastName: "Lovelace",
+      roleId: ROLE,
+      companyId: null,
+      funderId: null,
+    });
   });
 
   it("requires a role", () => {
     const result = inviteMemberSchema.safeParse({
       email: "a@b.fr",
+      firstName: "A",
+      lastName: "B",
       roleId: "",
       companyId: "",
       funderId: "",
@@ -33,8 +44,14 @@ describe("inviteMemberSchema", () => {
 
   it("rejects a malformed company id", () => {
     expect(
-      inviteMemberSchema.safeParse({ email: "a@b.fr", roleId: ROLE, companyId: "x", funderId: "" })
-        .success,
+      inviteMemberSchema.safeParse({
+        email: "a@b.fr",
+        firstName: "A",
+        lastName: "B",
+        roleId: ROLE,
+        companyId: "x",
+        funderId: "",
+      }).success,
     ).toBe(false);
   });
 });
@@ -91,5 +108,19 @@ describe("invitationLinkSchema", () => {
     expect(invitationLinkSchema.safeParse({ tokenHash: "<script>", type: "invite" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("inviteMemberSchema names", () => {
+  it("requires the first and last name of the invited person", () => {
+    const result = inviteMemberSchema.safeParse({
+      email: "a@b.fr",
+      firstName: "",
+      lastName: "",
+      roleId: ROLE,
+      companyId: "",
+      funderId: "",
+    });
+    expect(result.error?.issues.map((i) => i.path[0])).toEqual(["firstName", "lastName"]);
   });
 });

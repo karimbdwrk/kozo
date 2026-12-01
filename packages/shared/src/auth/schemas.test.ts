@@ -61,10 +61,22 @@ describe("signUpSchema", () => {
 describe("setPasswordSchema", () => {
   it("requires both passwords to match", () => {
     const result = setPasswordSchema.safeParse({
+      firstName: "Ada",
+      lastName: "Lovelace",
       password: "a-long-enough-pass",
       confirmPassword: "another-long-pass",
     });
     expect(firstError(result)).toBe(AUTH_ERROR.passwordsDoNotMatch);
+  });
+
+  it("requires a first and last name", () => {
+    const result = setPasswordSchema.safeParse({
+      firstName: " ",
+      lastName: "Lovelace",
+      password: "a-long-enough-pass",
+      confirmPassword: "a-long-enough-pass",
+    });
+    expect(result.success).toBe(false);
   });
 });
 

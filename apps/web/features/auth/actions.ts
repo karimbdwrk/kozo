@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/auth/guards";
+import { writeOwnName } from "@/lib/profile-name";
 import { confirmUrl, siteOrigin } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
@@ -88,13 +89,19 @@ export async function requestPasswordReset(
 }
 
 export async function setPassword(_prev: ActionState, input: unknown): Promise<ActionState> {
-  await requireUser();
+  const user = await requireUser();
   const parsed = setPasswordSchema.safeParse(input);
   if (!parsed.success) return fromZodError(parsed.error);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return fromAuthError(error);
+
+  // The person confirms their own name (see lib/profile-name.ts).
+  await writeOwnName(user.id, {
+    firstName: parsed.data.firstName,
+    lastName: parsed.data.lastName,
+  });
 
   redirect("/");
 }

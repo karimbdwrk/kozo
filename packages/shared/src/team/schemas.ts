@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { emailSchema } from "../auth/schemas";
+import { emailSchema, personNameSchema } from "../auth/schemas";
 
 // Error messages are message keys, translated by each app.
 export const TEAM_ERROR = {
@@ -26,6 +26,8 @@ export const memberRoleSchema = z.object({
 
 export const inviteMemberSchema = memberRoleSchema.extend({
   email: emailSchema,
+  firstName: personNameSchema,
+  lastName: personNameSchema,
 });
 
 export type MemberRoleFormValues = z.input<typeof memberRoleSchema>;
@@ -35,6 +37,8 @@ export type InviteMemberInput = z.output<typeof inviteMemberSchema>;
 
 export const emptyInviteMemberForm: InviteMemberFormValues = {
   email: "",
+  firstName: "",
+  lastName: "",
   roleId: "",
   companyId: "",
   funderId: "",

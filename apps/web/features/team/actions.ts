@@ -153,6 +153,15 @@ export async function inviteMember(
 
   const link = await prepareInvitationLink(admin, email);
   if ("error" in link) return { error: link.error };
+  // Name given by the inviter, only if the profile has none yet: an existing
+  // account keeps the name its owner chose. The invitee can fix it on activation.
+  await admin
+    .from("profiles")
+    .update({ first_name: parsed.data.firstName, last_name: parsed.data.lastName })
+    .eq("id", link.userId)
+    .eq("first_name", "")
+    .eq("last_name", "");
+
   // Delete an account created for this invitation if anything fails next.
   const undoAccount = async () => {
     if (!existing) await admin.auth.admin.deleteUser(link.userId);

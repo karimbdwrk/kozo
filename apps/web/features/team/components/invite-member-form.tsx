@@ -45,6 +45,22 @@ export function InviteMemberForm({
       onSubmit={form.handleSubmit(() => submit(form.getValues()))}
     >
       <FormError error={state.error} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          id="firstName"
+          autoComplete="off"
+          label={t("auth.fields.firstName")}
+          error={errors.firstName?.message ?? state.fieldErrors?.firstName}
+          {...form.register("firstName")}
+        />
+        <FormField
+          id="lastName"
+          autoComplete="off"
+          label={t("auth.fields.lastName")}
+          error={errors.lastName?.message ?? state.fieldErrors?.lastName}
+          {...form.register("lastName")}
+        />
+      </div>
       <FormField
         id="email"
         type="email"

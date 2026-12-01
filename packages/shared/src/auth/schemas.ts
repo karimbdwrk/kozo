@@ -31,7 +31,7 @@ export const newPasswordSchema = z
   .min(PASSWORD_MIN_LENGTH, AUTH_ERROR.passwordTooShort)
   .max(PASSWORD_MAX_LENGTH, AUTH_ERROR.passwordTooLong);
 
-const personNameSchema = z
+export const personNameSchema = z
   .string()
   .trim()
   .min(1, AUTH_ERROR.nameRequired)
@@ -54,8 +54,11 @@ export const forgotPasswordSchema = z.object({
   email: emailSchema,
 });
 
+// Also used when accepting an invitation: the person checks their name.
 export const setPasswordSchema = z
   .object({
+    firstName: personNameSchema,
+    lastName: personNameSchema,
     password: newPasswordSchema,
     confirmPassword: z.string(),
   })
