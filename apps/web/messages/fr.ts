@@ -7,6 +7,11 @@ export const fr = {
   "common.genericError": "Une erreur est survenue. Réessayez dans un instant.",
   "common.signOut": "Se déconnecter",
   "common.backToSignIn": "Retour à la connexion",
+  "common.forbidden": "Vous n'avez pas les droits nécessaires pour cette action.",
+
+  "nav.label": "Navigation du centre",
+  "nav.dashboard": "Tableau de bord",
+  "nav.campuses": "Campus",
 
   "auth.errors.emailInvalid": "Saisissez une adresse e-mail valide.",
   "auth.errors.passwordRequired": "Saisissez votre mot de passe.",
@@ -105,6 +110,63 @@ export const fr = {
   "dashboard.title": "Tableau de bord",
   "dashboard.empty": "Les modules de votre centre apparaîtront ici.",
   "dashboard.notFound": "Ce centre n'existe pas ou vous n'y avez pas accès.",
+
+  "campuses.list.title": "Campus",
+  "campuses.list.description":
+    "Les adresses de votre centre. Chaque campus accueille des salles et sert de zone pour l'émargement géolocalisé.",
+  "campuses.list.empty": "Aucun campus pour l'instant. Ajoutez l'adresse de votre centre.",
+  "campuses.list.archivedBadge": "(archivé)",
+  "campuses.list.noPosition":
+    "Position GPS non renseignée : l'émargement géolocalisé ne fonctionnera pas sur ce campus.",
+  "campuses.new.title": "Ajouter un campus",
+  "campuses.edit.title": "Modifier le campus",
+  "campuses.sections.address": "Adresse",
+  "campuses.sections.attendance": "Zone d'émargement",
+  "campuses.sections.attendanceHint":
+    "Position du campus et rayon dans lequel un apprenant peut émarger, si votre centre active la géolocalisation. La position est calculée depuis l'adresse ; vous pouvez la corriger.",
+  "campuses.fields.name": "Nom du campus",
+  "campuses.fields.nameHint": "Exemple : Campus Lyon Part-Dieu",
+  "campuses.fields.addressLine1": "Adresse",
+  "campuses.fields.addressLine2": "Complément d'adresse (facultatif)",
+  "campuses.fields.postalCode": "Code postal",
+  "campuses.fields.city": "Ville",
+  "campuses.fields.siret": "SIRET (facultatif)",
+  "campuses.fields.siretHint": "14 chiffres. Il commence par le SIREN de votre centre.",
+  "campuses.fields.latitude": "Latitude",
+  "campuses.fields.longitude": "Longitude",
+  "campuses.fields.attendanceRadius": "Rayon d'émargement (mètres)",
+  "campuses.fields.attendanceRadiusHint": "Entre 50 et 5000 mètres. 200 mètres par défaut.",
+  "campuses.address.hint": "Commencez à taper, puis choisissez l'adresse dans la liste.",
+  "campuses.address.unavailable":
+    "Suggestions d'adresses indisponibles pour le moment : saisissez l'adresse complète.",
+  "campuses.address.suggestions": "Adresses suggérées",
+  "campuses.actions.add": "Ajouter un campus",
+  "campuses.actions.create": "Créer le campus",
+  "campuses.actions.save": "Enregistrer",
+  "campuses.actions.edit": "Modifier",
+  "campuses.actions.archive": "Archiver",
+  "campuses.actions.restore": "Réactiver",
+  "campuses.actions.locate": "Calculer la position depuis l'adresse",
+  "campuses.errors.nameInvalid": "Le nom doit contenir entre 1 et 120 caractères.",
+  "campuses.errors.nameTaken": "Un autre campus actif porte déjà ce nom.",
+  "campuses.errors.restoreNameTaken":
+    "Impossible de réactiver ce campus : un campus actif porte déjà le même nom.",
+  "campuses.errors.addressInvalid": "Saisissez l'adresse (200 caractères maximum).",
+  "campuses.errors.addressLine2TooLong": "200 caractères maximum.",
+  "campuses.errors.addressIncomplete": "Renseignez d'abord l'adresse, le code postal et la ville.",
+  "campuses.errors.postalCodeInvalid": "Le code postal doit contenir 5 chiffres.",
+  "campuses.errors.cityInvalid": "Saisissez la ville (120 caractères maximum).",
+  "campuses.errors.siretInvalid": "Ce numéro SIRET n'est pas valide. Vérifiez les 14 chiffres.",
+  "campuses.errors.siretTaken": "Un autre campus de votre centre utilise déjà ce SIRET.",
+  "campuses.errors.siretSirenMismatch": "Ce SIRET ne commence pas par le SIREN de votre centre.",
+  "campuses.errors.radiusInvalid": "Le rayon doit être compris entre 50 et 5000 mètres.",
+  "campuses.errors.latitudeInvalid": "La latitude doit être comprise entre -90 et 90.",
+  "campuses.errors.longitudeInvalid": "La longitude doit être comprise entre -180 et 180.",
+  "campuses.errors.positionIncomplete":
+    "Renseignez la latitude et la longitude, ou aucune des deux.",
+  "campuses.errors.positionNotFound":
+    "Adresse introuvable. Vérifiez-la, ou saisissez la position à la main.",
+  "campuses.errors.notFound": "Ce campus n'existe pas ou a été archivé.",
 } as const;
 
 export type MessageKey = keyof typeof fr;
