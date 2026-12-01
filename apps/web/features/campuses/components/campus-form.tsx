@@ -1,7 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { campusSchema, type CampusFormValues, type CampusInput } from "@kozo/shared";
+import {
+  campusSchema,
+  type AddressSuggestion,
+  type CampusFormValues,
+  type CampusInput,
+} from "@kozo/shared";
 import { useState, useTransition, type ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 
@@ -11,6 +16,8 @@ import { FormError } from "@/features/auth/components/form-error";
 import { FormField } from "@/features/auth/components/form-field";
 import { useServerAction } from "@/features/auth/components/use-server-action";
 import { t, type MessageKey } from "@/lib/i18n";
+
+import { AddressAutocomplete } from "./address-autocomplete";
 
 type CampusFormProps = {
   action: (prev: ActionState, input: unknown) => Promise<ActionState>;
@@ -52,6 +59,17 @@ export function CampusForm({
     };
   };
 
+  // A picked suggestion is an exact address: it fills every field and the position.
+  const selectAddress = (suggestion: AddressSuggestion) => {
+    const options = { shouldDirty: true, shouldValidate: true };
+    form.setValue("addressLine1", suggestion.addressLine1, options);
+    form.setValue("postalCode", suggestion.postalCode, options);
+    form.setValue("city", suggestion.city, options);
+    form.setValue("latitude", String(suggestion.latitude), options);
+    form.setValue("longitude", String(suggestion.longitude), options);
+    setPositionError(null);
+  };
+
   const locate = () => {
     setPositionError(null);
     startLocating(async () => {
@@ -88,12 +106,12 @@ export function CampusForm({
 
       <fieldset className="grid gap-4">
         <legend className="mb-2 font-medium">{t("campuses.sections.address")}</legend>
-        <FormField
+        <AddressAutocomplete
           id="addressLine1"
-          autoComplete="address-line1"
           label={t("campuses.fields.addressLine1")}
           error={fieldError("addressLine1")}
-          {...registerAddress("addressLine1")}
+          inputProps={registerAddress("addressLine1")}
+          onSelect={selectAddress}
         />
         <FormField
           id="addressLine2"

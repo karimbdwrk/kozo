@@ -136,6 +136,10 @@ export const fr = {
   "campuses.fields.longitude": "Longitude",
   "campuses.fields.attendanceRadius": "Rayon d'émargement (mètres)",
   "campuses.fields.attendanceRadiusHint": "Entre 50 et 5000 mètres. 200 mètres par défaut.",
+  "campuses.address.hint": "Commencez à taper, puis choisissez l'adresse dans la liste.",
+  "campuses.address.unavailable":
+    "Suggestions d'adresses indisponibles pour le moment : saisissez l'adresse complète.",
+  "campuses.address.suggestions": "Adresses suggérées",
   "campuses.actions.add": "Ajouter un campus",
   "campuses.actions.create": "Créer le campus",
   "campuses.actions.save": "Enregistrer",
