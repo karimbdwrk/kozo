@@ -1,21 +1,45 @@
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { requireCentre } from "@/features/centres/queries";
 import { t } from "@/lib/i18n";
 
-async function CentreName({ params }: { params: Promise<{ orgSlug: string }> }) {
+async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
   const centre = await requireCentre(orgSlug);
-  return <span className="font-semibold">{centre.organization.name}</span>;
+  // Navigation is filtered for convenience only: every page checks access again.
+  const isStaff = centre.roleKinds.has("staff");
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <span className="font-semibold">{centre.organization.name}</span>
+      <nav aria-label={t("nav.label")}>
+        <ul className="flex gap-4 text-sm">
+          <li>
+            <Link href={`/${orgSlug}`} className="hover:underline">
+              {t("nav.dashboard")}
+            </Link>
+          </li>
+          {isStaff ? (
+            <li>
+              <Link href={`/${orgSlug}/campuses`} className="hover:underline">
+                {t("nav.campuses")}
+              </Link>
+            </li>
+          ) : null}
+        </ul>
+      </nav>
+    </div>
+  );
 }
 
 export default function CentreLayout({ children, params }: LayoutProps<"/[orgSlug]">) {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center justify-between border-b px-4 py-3">
+      <header className="flex items-center justify-between gap-4 border-b px-4 py-3">
         <Suspense fallback={<span>{t("common.loading")}</span>}>
-          <CentreName params={params} />
+          <CentreHeader params={params} />
         </Suspense>
         <SignOutButton />
       </header>
