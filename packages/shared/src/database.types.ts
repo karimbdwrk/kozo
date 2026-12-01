@@ -490,6 +490,58 @@ export type Database = {
           },
         ]
       }
+      rooms: {
+        Row: {
+          archived_at: string | null
+          campus_id: string
+          capacity: number | null
+          created_at: string
+          id: string
+          is_accessible: boolean
+          name: string
+          organization_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          campus_id: string
+          capacity?: number | null
+          created_at?: string
+          id?: string
+          is_accessible?: boolean
+          name: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          campus_id?: string
+          capacity?: number | null
+          created_at?: string
+          id?: string
+          is_accessible?: boolean
+          name?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rooms_campus_id_organization_id_fkey"
+            columns: ["campus_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "campuses"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "rooms_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
