@@ -74,3 +74,14 @@ export function sanitizeSearch(value: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+// Invitation link (/invitation?token_hash=…&type=…). "recovery" is used for an
+// account that already exists: it lets the person choose a password too.
+export const INVITATION_LINK_TYPES = ["invite", "recovery"] as const;
+
+export const invitationLinkSchema = z.object({
+  tokenHash: z.string().regex(/^[A-Za-z0-9_-]{16,200}$/),
+  type: z.enum(INVITATION_LINK_TYPES),
+});
+
+export type InvitationLink = z.output<typeof invitationLinkSchema>;

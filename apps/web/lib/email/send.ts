@@ -15,15 +15,24 @@ const emailEnvSchema = z.object({
 
 const RESEND_URL = "https://api.resend.com/emails";
 
+function readEmailEnv() {
+  return emailEnvSchema.safeParse({
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    EMAIL_FROM: process.env.EMAIL_FROM,
+  });
+}
+
+// Lets pages warn before an action that needs e-mails (e.g. invitations).
+export function isEmailConfigured(): boolean {
+  return readEmailEnv().success;
+}
+
 export type EmailMessage = { to: string; subject: string; html: string; text: string };
 
 // Returns false instead of throwing: a missing notification must never block
 // the action that triggered it. Logs never contain the recipient or content.
 export async function sendEmail(message: EmailMessage): Promise<boolean> {
-  const env = emailEnvSchema.safeParse({
-    RESEND_API_KEY: process.env.RESEND_API_KEY,
-    EMAIL_FROM: process.env.EMAIL_FROM,
-  });
+  const env = readEmailEnv();
   if (!env.success) {
     console.error("e-mail not sent: RESEND_API_KEY or EMAIL_FROM is not configured");
     return false;

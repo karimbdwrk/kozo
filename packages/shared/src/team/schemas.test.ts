@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { inviteMemberSchema, sanitizeSearch, teamQuerySchema } from "./schemas";
+import {
+  invitationLinkSchema,
+  inviteMemberSchema,
+  sanitizeSearch,
+  teamQuerySchema,
+} from "./schemas";
 
 const ROLE = "2f9a5c1e-8b7d-4e3a-9c6b-1d2e3f4a5b6c";
 
@@ -66,5 +71,25 @@ describe("sanitizeSearch", () => {
 
   it("keeps an e-mail usable", () => {
     expect(sanitizeSearch("ada@example.fr")).toBe("ada@example.fr");
+  });
+});
+
+describe("invitationLinkSchema", () => {
+  it("accepts a token hash and a supported type", () => {
+    expect(
+      invitationLinkSchema.safeParse({ tokenHash: "a".repeat(56), type: "invite" }).success,
+    ).toBe(true);
+    expect(
+      invitationLinkSchema.safeParse({ tokenHash: "a".repeat(56), type: "recovery" }).success,
+    ).toBe(true);
+  });
+
+  it("rejects other types and malformed tokens", () => {
+    expect(
+      invitationLinkSchema.safeParse({ tokenHash: "a".repeat(56), type: "signup" }).success,
+    ).toBe(false);
+    expect(invitationLinkSchema.safeParse({ tokenHash: "<script>", type: "invite" }).success).toBe(
+      false,
+    );
   });
 });

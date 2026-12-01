@@ -28,6 +28,7 @@ const ERRORS: Record<string, string> = {
   generic: "common.genericError",
   removeRefused: "team.errors.removeRefused",
   emailFailed: "team.errors.emailFailed",
+  emailNotConfigured: "team.errors.emailNotConfigured",
 };
 
 const NOTICES: Record<string, string> = {

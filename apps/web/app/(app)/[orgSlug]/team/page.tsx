@@ -22,7 +22,6 @@ const NOTICES: Record<string, string> = {
   invited: "team.notices.invited",
   removed: "team.notices.removed",
   cancelled: "team.notices.cancelled",
-  invitedEmailFailed: "team.notices.invitedEmailFailed",
 };
 
 function buildHref(base: string, query: TeamQuery, patch: Partial<TeamQuery>): string {

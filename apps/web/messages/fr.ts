@@ -90,6 +90,13 @@ export const fr = {
 
   "auth.error.title": "Lien invalide",
 
+  "auth.invitation.title": "Activer votre accès",
+  "auth.invitation.description":
+    "Vous avez été invité à rejoindre un centre de formation sur Kozo.",
+  "auth.invitation.steps":
+    "Vous allez choisir votre mot de passe, puis activer la double authentification.",
+  "auth.invitation.submit": "Activer mon accès",
+
   "onboarding.title": "Créer votre centre de formation",
   "onboarding.description":
     "Votre centre est l'espace où vous gérerez vos formations, vos formateurs et vos apprenants.",
@@ -245,7 +252,9 @@ export const fr = {
   "team.filters.apply": "Filtrer",
   "team.invite.title": "Inviter un membre",
   "team.invite.description":
-    "La personne reçoit un e-mail pour choisir son mot de passe et activer la double authentification. Si elle a déjà un compte Kozo, elle est simplement ajoutée à votre centre et prévenue par e-mail.",
+    "La personne reçoit un e-mail avec un lien pour activer son accès : elle choisit son mot de passe, puis active la double authentification. Si elle a déjà un compte Kozo, elle retrouvera simplement votre centre dans sa liste.",
+  "team.invite.emailNotConfigured":
+    "L'envoi d'e-mails n'est pas configuré : les invitations ne peuvent pas partir. Ajoutez RESEND_API_KEY et EMAIL_FROM à la configuration du serveur.",
   "team.member.roleSection": "Rôle",
   "team.fields.email": "Adresse e-mail",
   "team.fields.emailHint": "Un compte = une adresse e-mail personnelle.",
@@ -279,8 +288,6 @@ export const fr = {
   "team.notices.resent": "Invitation renvoyée.",
   "team.notices.roleChanged": "Rôle modifié.",
   "team.notices.cancelled": "Invitation annulée.",
-  "team.notices.invitedEmailFailed":
-    "Membre ajouté, mais l'e-mail de notification n'a pas pu être envoyé. Vérifiez la configuration de l'envoi d'e-mails, puis utilisez « Renvoyer l'invitation ».",
   "team.errors.roleRequired": "Choisissez un rôle.",
   "team.errors.roleNotAllowed": "Vous ne pouvez pas attribuer ce rôle.",
   "team.errors.companyRequired": "Choisissez l'entreprise de cette personne.",
@@ -290,18 +297,22 @@ export const fr = {
   "team.errors.lastOwner":
     "Impossible : votre centre doit garder au moins un membre actif avec le rôle Direction.",
   "team.errors.notInvited": "Cette personne a déjà accepté son invitation.",
+  "team.errors.emailNotConfigured":
+    "L'envoi d'e-mails n'est pas configuré : l'invitation n'a pas été créée.",
   "team.errors.emailFailed":
     "L'e-mail n'a pas pu être envoyé. Vérifiez la configuration de l'envoi d'e-mails, puis réessayez.",
   "team.errors.removeRefused":
     "Impossible de retirer ce membre : c'est le dernier membre de la Direction, ou son rôle dépasse vos droits.",
 
-  "emails.addedToCentre.subject": "Vous avez accès à {centre} sur Kozo",
-  "emails.addedToCentre.body":
-    "Le centre de formation {centre} vous a ajouté à son espace Kozo. Connectez-vous avec votre compte habituel pour y accéder.",
-  "emails.addedToCentre.button": "Me connecter",
-  "emails.addedToCentre.noPassword": "Vous n'avez pas encore de mot de passe ?",
-  "emails.addedToCentre.setPassword": "Choisir mon mot de passe",
-  "emails.addedToCentre.footer":
+  "emails.invitation.subject": "Invitation à rejoindre {centre} sur Kozo",
+  "emails.invitation.body": "{centre} vous invite à rejoindre son espace sur Kozo.",
+  "emails.invitation.steps":
+    "Cliquez sur le bouton ci-dessous : vous choisirez votre mot de passe, puis activerez la double authentification.",
+  "emails.invitation.button": "Activer mon accès",
+  "emails.invitation.validity": "Ce lien ne fonctionne qu'une fois et pour une durée limitée.",
+  "emails.invitation.existingAccount": "Vous avez déjà un compte Kozo ?",
+  "emails.invitation.signIn": "Connectez-vous directement",
+  "emails.invitation.footer":
     "Vous ne connaissez pas ce centre ? Ignorez cet e-mail ou contactez-le directement.",
 } as const;
 

@@ -6,17 +6,18 @@ import { z } from "zod";
 
 import { fromZodError, type ActionState } from "@/features/auth/action-state";
 import { can, requireCentre, type CentreContext } from "@/features/centres/queries";
-import { sendEmail } from "@/lib/email/send";
-import { confirmUrl, siteOrigin } from "@/lib/site-url";
+import { isEmailConfigured, sendEmail } from "@/lib/email/send";
+import { siteOrigin } from "@/lib/site-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-import { addedToCentreEmail } from "./emails";
+import { invitationEmail } from "./emails";
 import { listAssignableRoles } from "./queries";
 
 // Team actions. Each one: authorize (membership, MFA, permission), validate
 // (zod), then write AS THE USER so RLS checks again. The secret key is only
-// used for what RLS cannot do: creating the invited account (Supabase Auth).
+// used for what RLS cannot do: creating the invited account and its one-time
+// link (Supabase Auth admin API).
 // Logs never contain e-mails or names: only error codes.
 
 type PostgresError = { code?: string; message?: string };
@@ -67,31 +68,46 @@ function fromMembershipError(error: PostgresError): ActionState {
   return { error: "common.genericError" };
 }
 
-// Someone whose account is already confirmed gets our own e-mail: a sign-in
-// link, plus a one-time "choose my password" link (they may have confirmed an
-// earlier invitation without ever setting a password). Returns false when the
-// e-mail could not be sent.
-async function notifyExistingAccount(params: {
-  admin: ReturnType<typeof createAdminClient>;
+// One way for every invitation: Supabase only generates the one-time link
+// (no e-mail from Supabase), Kozo sends the e-mail itself through Resend.
+// New or never-activated account: "invite" link. Confirmed account: "recovery"
+// link (it also lets someone who never set a password choose one).
+async function prepareInvitationLink(
+  admin: ReturnType<typeof createAdminClient>,
+  email: string,
+): Promise<{ userId: string; acceptPath: string } | { error: string }> {
+  let type: "invite" | "recovery" = "invite";
+  let link = await admin.auth.admin.generateLink({ type: "invite", email });
+  if (link.error?.code === "email_exists") {
+    type = "recovery";
+    link = await admin.auth.admin.generateLink({ type: "recovery", email });
+  }
+  if (link.error) {
+    if (link.error.code === "over_email_send_rate_limit" || link.error.status === 429) {
+      return { error: "auth.errors.tooManyRequests" };
+    }
+    console.error("invitation link failed", { code: link.error.code });
+    return { error: "common.genericError" };
+  }
+  const tokenHash = encodeURIComponent(link.data.properties.hashed_token);
+  return {
+    userId: link.data.user.id,
+    acceptPath: `/invitation?token_hash=${tokenHash}&type=${type}`,
+  };
+}
+
+async function sendInvitation(params: {
   email: string;
   centreName: string;
   origin: string;
+  acceptPath: string;
 }): Promise<boolean> {
-  const link = await params.admin.auth.admin.generateLink({
-    type: "recovery",
-    email: params.email,
-  });
-  if (link.error) {
-    console.error("password link failed", { code: link.error.code });
-    return false;
-  }
-  const tokenHash = encodeURIComponent(link.data.properties.hashed_token);
   return sendEmail(
-    addedToCentreEmail({
+    invitationEmail({
       to: params.email,
       centreName: params.centreName,
+      acceptUrl: `${params.origin}${params.acceptPath}`,
       loginUrl: `${params.origin}/login`,
-      setPasswordUrl: `${params.origin}/auth/confirm?token_hash=${tokenHash}&type=recovery&next=${encodeURIComponent("/set-password")}`,
     }),
   );
 }
@@ -118,6 +134,9 @@ export async function inviteMember(
   );
   if (!role) return { error: "common.forbidden" };
 
+  // Nothing is created if the invitation cannot be e-mailed.
+  if (!isEmailConfigured()) return { error: "team.errors.emailNotConfigured" };
+
   let admin: ReturnType<typeof createAdminClient>;
   try {
     admin = createAdminClient();
@@ -126,56 +145,47 @@ export async function inviteMember(
     return { error: "common.genericError" };
   }
 
-  const origin = await siteOrigin();
   const { data: existing } = await admin
     .from("profiles")
     .select("id")
     .eq("email", email)
     .maybeSingle();
 
-  // New or not-yet-confirmed account: Supabase (re)sends the invitation.
-  // Confirmed account: Supabase refuses ("email_exists"), we notify them.
-  const invite = await admin.auth.admin.inviteUserByEmail(email, {
-    redirectTo: confirmUrl(origin, "/set-password"),
-  });
-
-  let userId: string;
-  let notifyExisting = false;
-  if (!invite.error) {
-    userId = invite.data.user.id;
-  } else if (invite.error.code === "email_exists" && existing) {
-    userId = existing.id;
-    notifyExisting = true;
-  } else if (invite.error.code === "over_email_send_rate_limit") {
-    return { error: "auth.errors.tooManyRequests" };
-  } else {
-    console.error("invite failed", { code: invite.error.code });
-    return { error: "common.genericError" };
-  }
+  const link = await prepareInvitationLink(admin, email);
+  if ("error" in link) return { error: link.error };
+  // Delete an account created for this invitation if anything fails next.
+  const undoAccount = async () => {
+    if (!existing) await admin.auth.admin.deleteUser(link.userId);
+  };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("memberships").insert({
-    organization_id: centre.organization.id,
-    user_id: userId,
-    role_id: role.id,
-    status: "invited",
-    ...scopeFor(parsed.data, role.kind),
-  });
+  const { data: membership, error } = await supabase
+    .from("memberships")
+    .insert({
+      organization_id: centre.organization.id,
+      user_id: link.userId,
+      role_id: role.id,
+      status: "invited",
+      ...scopeFor(parsed.data, role.kind),
+    })
+    .select("id")
+    .single();
 
   if (error) {
-    // Do not leave an account behind if it was created for this invitation.
-    if (!existing) await admin.auth.admin.deleteUser(userId);
+    await undoAccount();
     return fromMembershipError(error);
   }
 
-  if (notifyExisting) {
-    const sent = await notifyExistingAccount({
-      admin,
-      email,
-      centreName: centre.organization.name,
-      origin,
-    });
-    if (!sent) redirect(`${teamPath(orgSlug)}?notice=invitedEmailFailed`);
+  const sent = await sendInvitation({
+    email,
+    centreName: centre.organization.name,
+    origin: await siteOrigin(),
+    acceptPath: link.acceptPath,
+  });
+  if (!sent) {
+    await admin.from("memberships").delete().eq("id", membership.id);
+    await undoAccount();
+    return { error: "team.errors.emailFailed" };
   }
 
   // Same outcome whether the address already had an account or not.
@@ -183,12 +193,16 @@ export async function inviteMember(
 }
 
 // ---------------------------------------------------------------------------
-// Resend an invitation (pending memberships only)
+// Resend an invitation (pending memberships only). A new link replaces the
+// previous one.
 // ---------------------------------------------------------------------------
 export async function resendInvitation(orgSlug: string, membershipId: string): Promise<void> {
   const centre = await authorize(orgSlug, "create");
   if (!centre || !idSchema.safeParse(membershipId).success) {
     redirect(`${teamPath(orgSlug)}?error=forbidden`);
+  }
+  if (!isEmailConfigured()) {
+    redirect(`${memberPath(orgSlug, membershipId)}?error=emailNotConfigured`);
   }
 
   const supabase = await createClient();
@@ -202,26 +216,19 @@ export async function resendInvitation(orgSlug: string, membershipId: string): P
     redirect(`${memberPath(orgSlug, membershipId)}?error=notInvited`);
   }
 
-  const origin = await siteOrigin();
-  const admin = createAdminClient();
-  const invite = await admin.auth.admin.inviteUserByEmail(member.email, {
-    redirectTo: confirmUrl(origin, "/set-password"),
-  });
-
-  if (invite.error?.code === "email_exists") {
-    // The account is confirmed: sign-in link + "choose my password" link.
-    const sent = await notifyExistingAccount({
-      admin,
-      email: member.email,
-      centreName: centre.organization.name,
-      origin,
-    });
-    if (!sent) redirect(`${memberPath(orgSlug, membershipId)}?error=emailFailed`);
-  } else if (invite.error) {
-    const reason = invite.error.code === "over_email_send_rate_limit" ? "rateLimited" : "generic";
-    if (reason === "generic") console.error("invite resend failed", { code: invite.error.code });
+  const link = await prepareInvitationLink(createAdminClient(), member.email);
+  if ("error" in link) {
+    const reason = link.error === "auth.errors.tooManyRequests" ? "rateLimited" : "generic";
     redirect(`${memberPath(orgSlug, membershipId)}?error=${reason}`);
   }
+
+  const sent = await sendInvitation({
+    email: member.email,
+    centreName: centre.organization.name,
+    origin: await siteOrigin(),
+    acceptPath: link.acceptPath,
+  });
+  if (!sent) redirect(`${memberPath(orgSlug, membershipId)}?error=emailFailed`);
 
   redirect(`${memberPath(orgSlug, membershipId)}?notice=resent`);
 }

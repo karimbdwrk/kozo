@@ -2,6 +2,7 @@
 
 import {
   forgotPasswordSchema,
+  invitationLinkSchema,
   safeRedirectPath,
   setPasswordSchema,
   signInSchema,
@@ -96,6 +97,26 @@ export async function setPassword(_prev: ActionState, input: unknown): Promise<A
   if (error) return fromAuthError(error);
 
   redirect("/");
+}
+
+// Invitation link: the one-time token is only used here, when the person
+// clicks "Activer mon accès" (mail scanners that open links cannot use it up).
+export async function acceptInvitation(formData: FormData): Promise<void> {
+  const parsed = invitationLinkSchema.safeParse({
+    tokenHash: formData.get("tokenHash"),
+    type: formData.get("type"),
+  });
+  if (!parsed.success) redirect("/auth/error");
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({
+    type: parsed.data.type,
+    token_hash: parsed.data.tokenHash,
+  });
+  if (error) redirect("/auth/error");
+
+  // The proxy sends them to TOTP verification first if they already have it.
+  redirect("/set-password");
 }
 
 export async function signOut(): Promise<void> {

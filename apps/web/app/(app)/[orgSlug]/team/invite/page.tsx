@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { requireCentre, requirePermission } from "@/features/centres/queries";
 import { inviteMember } from "@/features/team/actions";
 import { InviteMemberForm } from "@/features/team/components/invite-member-form";
 import { listAssignableRoles, listScopes } from "@/features/team/queries";
+import { isEmailConfigured } from "@/lib/email/send";
 import { t } from "@/lib/i18n";
 
 async function Invite({ params }: { params: Promise<{ orgSlug: string }> }) {
@@ -19,6 +21,11 @@ async function Invite({ params }: { params: Promise<{ orgSlug: string }> }) {
 
   return (
     <>
+      {isEmailConfigured() ? null : (
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>{t("team.invite.emailNotConfigured")}</AlertDescription>
+        </Alert>
+      )}
       <InviteMemberForm
         action={inviteMember.bind(null, orgSlug)}
         roles={roles}
