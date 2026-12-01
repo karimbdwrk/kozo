@@ -83,6 +83,65 @@ export type Database = {
           },
         ]
       }
+      campuses: {
+        Row: {
+          address_line1: string
+          address_line2: string | null
+          archived_at: string | null
+          attendance_radius_m: number
+          city: string
+          created_at: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          name: string
+          organization_id: string
+          postal_code: string
+          siret: string | null
+          updated_at: string
+        }
+        Insert: {
+          address_line1: string
+          address_line2?: string | null
+          archived_at?: string | null
+          attendance_radius_m?: number
+          city: string
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          name: string
+          organization_id: string
+          postal_code: string
+          siret?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address_line1?: string
+          address_line2?: string | null
+          archived_at?: string | null
+          attendance_radius_m?: number
+          city?: string
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          name?: string
+          organization_id?: string
+          postal_code?: string
+          siret?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campuses_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           created_at: string
@@ -466,6 +525,8 @@ export type Database = {
         | "roles"
         | "settings"
         | "subscription"
+        | "campuses"
+        | "rooms"
       role_kind: "staff" | "trainer" | "learner" | "company" | "funder"
       subscription_status: "trialing" | "active" | "past_due" | "canceled"
     }
@@ -628,6 +689,8 @@ export const Constants = {
         "roles",
         "settings",
         "subscription",
+        "campuses",
+        "rooms",
       ],
       role_kind: ["staff", "trainer", "learner", "company", "funder"],
       subscription_status: ["trialing", "active", "past_due", "canceled"],
