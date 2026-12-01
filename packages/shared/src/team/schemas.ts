@@ -1,0 +1,76 @@
+import { z } from "zod";
+
+import { emailSchema } from "../auth/schemas";
+
+// Error messages are message keys, translated by each app.
+export const TEAM_ERROR = {
+  roleRequired: "team.errors.roleRequired",
+  companyRequired: "team.errors.companyRequired",
+  funderRequired: "team.errors.funderRequired",
+} as const;
+
+// "" (empty select) -> null; otherwise a uuid.
+const optionalId = z
+  .string()
+  .refine((v) => v === "" || z.uuid().safeParse(v).success)
+  .transform((v) => (v === "" ? null : v));
+
+// Shared by "invite" and "change role": the company / funder is required by
+// the role kind, which only the server knows for sure (it re-checks it, and so
+// does the database).
+export const memberRoleSchema = z.object({
+  roleId: z.uuid(TEAM_ERROR.roleRequired),
+  companyId: optionalId,
+  funderId: optionalId,
+});
+
+export const inviteMemberSchema = memberRoleSchema.extend({
+  email: emailSchema,
+});
+
+export type MemberRoleFormValues = z.input<typeof memberRoleSchema>;
+export type MemberRoleInput = z.output<typeof memberRoleSchema>;
+export type InviteMemberFormValues = z.input<typeof inviteMemberSchema>;
+export type InviteMemberInput = z.output<typeof inviteMemberSchema>;
+
+export const emptyInviteMemberForm: InviteMemberFormValues = {
+  email: "",
+  roleId: "",
+  companyId: "",
+  funderId: "",
+};
+
+// ---------------------------------------------------------------------------
+// Team list query (URL search params). Invalid values fall back to defaults:
+// a hand-edited URL never breaks the page.
+// ---------------------------------------------------------------------------
+export const TEAM_PAGE_SIZE = 25;
+export const TEAM_SORT_FIELDS = [
+  "last_name",
+  "email",
+  "role_name",
+  "status",
+  "created_at",
+] as const;
+export const MEMBERSHIP_STATUSES = ["invited", "active", "suspended"] as const;
+
+const single = (v: unknown) => (Array.isArray(v) ? v[0] : v);
+
+export const teamQuerySchema = z.object({
+  page: z.preprocess(single, z.coerce.number().int().min(1).max(10_000).catch(1)),
+  sort: z.preprocess(single, z.enum(TEAM_SORT_FIELDS).catch("last_name")),
+  dir: z.preprocess(single, z.enum(["asc", "desc"]).catch("asc")),
+  status: z.preprocess(single, z.enum(MEMBERSHIP_STATUSES).optional().catch(undefined)),
+  q: z.preprocess(single, z.string().trim().max(100).optional().catch(undefined)),
+});
+
+export type TeamQuery = z.output<typeof teamQuerySchema>;
+
+// Keeps a search term safe inside a PostgREST "or" filter and literal inside
+// ILIKE: removes the filter syntax characters and the LIKE wildcards.
+export function sanitizeSearch(value: string): string {
+  return value
+    .replace(/[,()"'\\%_*:]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
