@@ -11,7 +11,49 @@ import {
 import { hasModule, type CentreContext } from "@/features/centres/queries";
 import { createClient } from "@/lib/supabase/server";
 
-export type TeamMember = Tables<"team_members">;
+type TeamMemberRow = Tables<"team_members">;
+
+// View columns are typed nullable by the generator. Memberships always have an
+// id, a centre, a user, a role and a status: rows missing one are dropped.
+export type TeamMember = {
+  id: string;
+  organization_id: string;
+  user_id: string;
+  status: Enums<"membership_status">;
+  role_id: string;
+  role_name: string;
+  role_system_key: string | null;
+  role_kind: Enums<"role_kind">;
+  company_id: string | null;
+  funder_id: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
+};
+
+function toTeamMember(row: TeamMemberRow): TeamMember | null {
+  const { id, organization_id, user_id, status, role_id, role_name, role_kind } = row;
+  if (!id || !organization_id || !user_id || !status || !role_id || !role_name || !role_kind) {
+    return null;
+  }
+  return {
+    id,
+    organization_id,
+    user_id,
+    status,
+    role_id,
+    role_name,
+    role_system_key: row.role_system_key,
+    role_kind,
+    company_id: row.company_id,
+    funder_id: row.funder_id,
+    first_name: row.first_name,
+    last_name: row.last_name,
+    email: row.email,
+  };
+}
+
+const isMember = (m: TeamMember | null): m is TeamMember => m !== null;
 
 export type RoleOption = {
   id: string;
@@ -55,7 +97,7 @@ export async function listTeamMembers(
     .range(from, from + TEAM_PAGE_SIZE - 1);
 
   if (error) return null;
-  return { rows: data, total: count ?? 0 };
+  return { rows: data.map(toTeamMember).filter(isMember), total: count ?? 0 };
 }
 
 export async function getTeamMember(
@@ -69,7 +111,7 @@ export async function getTeamMember(
     .eq("organization_id", organizationId)
     .eq("id", membershipId)
     .maybeSingle();
-  return data;
+  return data ? toTeamMember(data) : null;
 }
 
 // Roles the current user may hand out (same rule as the database).

@@ -550,20 +550,20 @@ export type Database = {
       team_members: {
         Row: {
           company_id: string | null
-          created_at: string
+          created_at: string | null
           email: string | null
           first_name: string | null
           funder_id: string | null
-          id: string
+          id: string | null
           last_name: string | null
-          organization_id: string
-          role_id: string
-          role_is_owner: boolean
-          role_kind: Database["public"]["Enums"]["role_kind"]
-          role_name: string
+          organization_id: string | null
+          role_id: string | null
+          role_is_owner: boolean | null
+          role_kind: Database["public"]["Enums"]["role_kind"] | null
+          role_name: string | null
           role_system_key: string | null
-          status: Database["public"]["Enums"]["membership_status"]
-          user_id: string
+          status: Database["public"]["Enums"]["membership_status"] | null
+          user_id: string | null
         }
         ComputedFields: never
         Relationships: [
@@ -606,7 +606,10 @@ export type Database = {
       }
     }
     Functions: {
-      activate_my_invitations: { Args: Record<PropertyKey, never>; Returns: number }
+      activate_my_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       assignable_role_ids: { Args: { p_org: string }; Returns: string[] }
       change_member_role: {
         Args: {
