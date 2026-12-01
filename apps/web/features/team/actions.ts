@@ -294,8 +294,10 @@ export async function cancelInvitation(orgSlug: string, membershipId: string): P
     p_membership_id: membershipId,
   });
   if (error || !userId) {
-    if (error && error.code !== "42501") console.error("cancel failed", { code: error.code });
-    redirect(`${teamPath(orgSlug)}?error=forbidden`);
+    // 42501: not allowed (or not a pending invitation). Anything else is technical.
+    const refused = !error || error.code === "42501";
+    if (!refused) console.error("cancel failed", { code: error.code });
+    redirect(`${teamPath(orgSlug)}?error=${refused ? "forbidden" : "generic"}`);
   }
 
   // Delete the account if it was only created for this invitation: never

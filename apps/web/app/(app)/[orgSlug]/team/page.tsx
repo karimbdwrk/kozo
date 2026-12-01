@@ -13,6 +13,11 @@ import { TeamTable, type SortLinks, type TeamRow } from "@/features/team/compone
 import { listTeamMembers } from "@/features/team/queries";
 import { isMessageKey, t } from "@/lib/i18n";
 
+const LIST_ERRORS: Record<string, string> = {
+  forbidden: "common.forbidden",
+  generic: "common.genericError",
+};
+
 const NOTICES: Record<string, string> = {
   invited: "team.notices.invited",
   removed: "team.notices.removed",
@@ -58,8 +63,7 @@ async function TeamList({
   const raw = await searchParams;
   const query = teamQuerySchema.parse(raw);
   const notice = typeof raw.notice === "string" ? NOTICES[raw.notice] : undefined;
-  const errorKey =
-    typeof raw.error === "string" && raw.error === "forbidden" ? "common.forbidden" : null;
+  const errorKey = typeof raw.error === "string" ? (LIST_ERRORS[raw.error] ?? null) : null;
 
   const base = `/${orgSlug}/team`;
   const result = await listTeamMembers(centre.organization.id, query);
