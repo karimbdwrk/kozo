@@ -611,6 +611,7 @@ export type Database = {
         Returns: number
       }
       assignable_role_ids: { Args: { p_org: string }; Returns: string[] }
+      cancel_invitation: { Args: { p_membership_id: string }; Returns: string }
       change_member_role: {
         Args: {
           p_company_id?: string
