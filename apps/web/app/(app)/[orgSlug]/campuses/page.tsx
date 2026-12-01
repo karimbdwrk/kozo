@@ -44,23 +44,29 @@ function CampusRow({
           <p className="text-destructive text-sm">{t("campuses.list.noPosition")}</p>
         ) : null}
       </div>
-      {canUpdate ? (
-        <div className="flex gap-2">
-          {archived ? null : (
-            <Link
-              href={`/${orgSlug}/campuses/${campus.id}`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              {t("campuses.actions.edit")}
-            </Link>
-          )}
+      <div className="flex gap-2">
+        <Link
+          href={`/${orgSlug}/campuses/${campus.id}/rooms`}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          {t("campuses.actions.rooms")}
+        </Link>
+        {canUpdate && !archived ? (
+          <Link
+            href={`/${orgSlug}/campuses/${campus.id}`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            {t("campuses.actions.edit")}
+          </Link>
+        ) : null}
+        {canUpdate ? (
           <form action={setCampusArchived.bind(null, orgSlug, campus.id, !archived)}>
             <Button type="submit" variant="ghost" size="sm">
               {archived ? t("campuses.actions.restore") : t("campuses.actions.archive")}
             </Button>
           </form>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </li>
   );
 }

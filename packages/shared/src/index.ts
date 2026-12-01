@@ -6,3 +6,4 @@ export * from "./auth/flow";
 export * from "./auth/errors";
 export * from "./campuses/schemas";
 export * from "./campuses/geocoding";
+export * from "./rooms/schemas";

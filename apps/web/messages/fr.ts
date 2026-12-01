@@ -144,6 +144,7 @@ export const fr = {
   "campuses.actions.create": "Créer le campus",
   "campuses.actions.save": "Enregistrer",
   "campuses.actions.edit": "Modifier",
+  "campuses.actions.rooms": "Salles",
   "campuses.actions.archive": "Archiver",
   "campuses.actions.restore": "Réactiver",
   "campuses.actions.locate": "Calculer la position depuis l'adresse",
@@ -167,6 +168,36 @@ export const fr = {
   "campuses.errors.positionNotFound":
     "Adresse introuvable. Vérifiez-la, ou saisissez la position à la main.",
   "campuses.errors.notFound": "Ce campus n'existe pas ou a été archivé.",
+  "rooms.list.title": "Salles — {campus}",
+  "rooms.list.back": "← Retour aux campus",
+  "rooms.list.empty": "Aucune salle sur ce campus pour l'instant.",
+  "rooms.list.archivedBadge": "(archivée)",
+  "rooms.list.capacity": "{count} places",
+  "rooms.list.accessible": "Accessible PMR",
+  "rooms.list.campusArchived":
+    "Ce campus est archivé : vous ne pouvez plus y ajouter de salle. Réactivez-le pour en ajouter.",
+  "rooms.new.title": "Ajouter une salle — {campus}",
+  "rooms.edit.title": "Modifier la salle",
+  "rooms.fields.name": "Nom de la salle",
+  "rooms.fields.nameHint": "Exemple : Salle 101, Atelier, Amphithéâtre",
+  "rooms.fields.capacity": "Capacité (facultatif)",
+  "rooms.fields.capacityHint": "Nombre de places, entre 1 et 1000.",
+  "rooms.fields.isAccessible": "Accessible aux personnes à mobilité réduite (PMR)",
+  "rooms.fields.isAccessibleHint":
+    "Aide le référent handicap à choisir une salle adaptée. Déclaratif : à vérifier par le centre.",
+  "rooms.actions.add": "Ajouter une salle",
+  "rooms.actions.create": "Créer la salle",
+  "rooms.actions.save": "Enregistrer",
+  "rooms.actions.edit": "Modifier",
+  "rooms.actions.archive": "Archiver",
+  "rooms.actions.restore": "Réactiver",
+  "rooms.errors.nameInvalid": "Le nom doit contenir entre 1 et 80 caractères.",
+  "rooms.errors.nameTaken": "Une autre salle active de ce campus porte déjà ce nom.",
+  "rooms.errors.restoreNameTaken":
+    "Impossible de réactiver cette salle : une salle active du campus porte déjà le même nom.",
+  "rooms.errors.capacityInvalid": "La capacité doit être un nombre entier entre 1 et 1000.",
+  "rooms.errors.campusArchived": "Ce campus est archivé : impossible d'y ajouter une salle.",
+  "rooms.errors.notFound": "Cette salle n'existe pas ou a été archivée.",
 } as const;
 
 export type MessageKey = keyof typeof fr;
