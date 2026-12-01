@@ -298,26 +298,38 @@ export type Database = {
       }
       organization_settings: {
         Row: {
+          afternoon_ends_at: string
+          afternoon_starts_at: string
           created_at: string
           enabled_modules: Database["public"]["Enums"]["app_module"][]
           id: string
+          morning_ends_at: string
+          morning_starts_at: string
           organization_id: string
           timezone: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          afternoon_ends_at?: string
+          afternoon_starts_at?: string
           created_at?: string
           enabled_modules?: Database["public"]["Enums"]["app_module"][]
           id?: string
+          morning_ends_at?: string
+          morning_starts_at?: string
           organization_id: string
           timezone?: string
           updated_at?: string
         }
         Update: {
+          afternoon_ends_at?: string
+          afternoon_starts_at?: string
           created_at?: string
           enabled_modules?: Database["public"]["Enums"]["app_module"][]
           id?: string
+          morning_ends_at?: string
+          morning_starts_at?: string
           organization_id?: string
           timezone?: string
           updated_at?: string
@@ -546,6 +558,327 @@ export type Database = {
         ]
       }
     }
+      cohort_learners: {
+        Row: {
+          cohort_id: string
+          created_at: string
+          id: string
+          membership_id: string
+          organization_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cohort_id: string
+          created_at?: string
+          id?: string
+          membership_id: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          cohort_id?: string
+          created_at?: string
+          id?: string
+          membership_id?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_learners_cohort_id_organization_id_fkey"
+            columns: ["cohort_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "cohort_learners_membership_id_organization_id_fkey"
+            columns: ["membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "cohort_learners_membership_id_organization_id_fkey"
+            columns: ["membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "cohort_learners_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cohorts: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          default_campus_id: string | null
+          ends_on: string | null
+          id: string
+          name: string
+          organization_id: string
+          starts_on: string | null
+          training_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          default_campus_id?: string | null
+          ends_on?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          starts_on?: string | null
+          training_id: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          default_campus_id?: string | null
+          ends_on?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          starts_on?: string | null
+          training_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohorts_default_campus_id_organization_id_fkey"
+            columns: ["default_campus_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "campuses"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "cohorts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cohorts_training_id_organization_id_fkey"
+            columns: ["training_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "trainings"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      sessions: {
+        Row: {
+          campus_id: string | null
+          cohort_id: string
+          created_at: string
+          ends_at: string
+          id: string
+          modality: Database["public"]["Enums"]["session_modality"]
+          module_id: string | null
+          notes: string | null
+          organization_id: string
+          room_id: string | null
+          series_id: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["session_status"]
+          trainer_membership_id: string | null
+          updated_at: string
+          visio_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          campus_id?: string | null
+          cohort_id: string
+          created_at?: string
+          ends_at: string
+          id?: string
+          modality?: Database["public"]["Enums"]["session_modality"]
+          module_id?: string | null
+          notes?: string | null
+          organization_id: string
+          room_id?: string | null
+          series_id?: string | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["session_status"]
+          trainer_membership_id?: string | null
+          updated_at?: string
+          visio_url?: string | null
+        }
+        Update: {
+          campus_id?: string | null
+          cohort_id?: string
+          created_at?: string
+          ends_at?: string
+          id?: string
+          modality?: Database["public"]["Enums"]["session_modality"]
+          module_id?: string | null
+          notes?: string | null
+          organization_id?: string
+          room_id?: string | null
+          series_id?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["session_status"]
+          trainer_membership_id?: string | null
+          updated_at?: string
+          visio_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_campus_id_organization_id_fkey"
+            columns: ["campus_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "campuses"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "sessions_cohort_id_organization_id_fkey"
+            columns: ["cohort_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "sessions_module_id_organization_id_fkey"
+            columns: ["module_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "training_modules"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "sessions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sessions_room_id_organization_id_fkey"
+            columns: ["room_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "sessions_trainer_membership_id_organization_id_fkey"
+            columns: ["trainer_membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "sessions_trainer_membership_id_organization_id_fkey"
+            columns: ["trainer_membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      training_modules: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          name: string
+          organization_id: string
+          planned_hours: number | null
+          position: number
+          training_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          organization_id: string
+          planned_hours?: number | null
+          position?: number
+          training_id: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          planned_hours?: number | null
+          position?: number
+          training_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_modules_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_modules_training_id_organization_id_fkey"
+            columns: ["training_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "trainings"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      trainings: {
+        Row: {
+          archived_at: string | null
+          code: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trainings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     Views: {
       team_members: {
         Row: {
@@ -672,6 +1005,8 @@ export type Database = {
         | "campuses"
         | "rooms"
       role_kind: "staff" | "trainer" | "learner" | "company" | "funder"
+      session_modality: "on_site" | "remote"
+      session_status: "planned" | "cancelled"
       subscription_status: "trialing" | "active" | "past_due" | "canceled"
     }
     CompositeTypes: {
@@ -837,6 +1172,8 @@ export const Constants = {
         "rooms",
       ],
       role_kind: ["staff", "trainer", "learner", "company", "funder"],
+      session_modality: ["on_site", "remote"],
+      session_status: ["planned", "cancelled"],
       subscription_status: ["trialing", "active", "past_due", "canceled"],
     },
   },
