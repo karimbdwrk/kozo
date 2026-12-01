@@ -15,6 +15,7 @@ import {
 import { t } from "@/lib/i18n";
 
 import { roleLabel } from "../role-label";
+import { CancelInvitationButton } from "./cancel-invitation-button";
 
 export type TeamRow = {
   id: string;
@@ -58,10 +59,13 @@ export function TeamTable({
   rows,
   sortLinks,
   memberHref,
+  cancelInvitation,
 }: {
   rows: TeamRow[];
   sortLinks: SortLinks;
   memberHref: string;
+  // Bound server action (centre already set); absent without team:create.
+  cancelInvitation?: ((membershipId: string) => Promise<void>) | undefined;
 }) {
   const columns = useMemo(
     () =>
@@ -94,8 +98,20 @@ export function TeamTable({
             </span>
           ),
         }),
+        helper.display({
+          id: "actions",
+          header: () => <span className="sr-only">{t("team.columns.actions")}</span>,
+          cell: (info) =>
+            cancelInvitation && info.row.original.status === "invited" ? (
+              <CancelInvitationButton
+                size="sm"
+                email={info.row.original.email}
+                action={cancelInvitation.bind(null, info.row.original.id)}
+              />
+            ) : null,
+        }),
       ]),
-    [sortLinks, memberHref],
+    [sortLinks, memberHref, cancelInvitation],
   );
 
   const table = useTable({ features, columns, data: rows });

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormError } from "@/features/auth/components/form-error";
 import { can, requireCentre, requirePermission } from "@/features/centres/queries";
+import { cancelInvitation } from "@/features/team/actions";
 import { SelectField } from "@/features/team/components/role-fields";
 import { TeamTable, type SortLinks, type TeamRow } from "@/features/team/components/team-table";
 import { listTeamMembers } from "@/features/team/queries";
@@ -15,6 +16,8 @@ import { isMessageKey, t } from "@/lib/i18n";
 const NOTICES: Record<string, string> = {
   invited: "team.notices.invited",
   removed: "team.notices.removed",
+  cancelled: "team.notices.cancelled",
+  invitedEmailFailed: "team.notices.invitedEmailFailed",
 };
 
 function buildHref(base: string, query: TeamQuery, patch: Partial<TeamQuery>): string {
@@ -130,7 +133,14 @@ async function TeamList({
         </p>
       ) : (
         <>
-          <TeamTable rows={rows} sortLinks={sortLinks} memberHref={base} />
+          <TeamTable
+            rows={rows}
+            sortLinks={sortLinks}
+            memberHref={base}
+            cancelInvitation={
+              can(centre, "team", "create") ? cancelInvitation.bind(null, orgSlug) : undefined
+            }
+          />
           <nav aria-label={t("team.list.pagination")} className="flex items-center gap-4 text-sm">
             {query.page > 1 ? (
               <Link

@@ -8,11 +8,13 @@ import { Button } from "@/components/ui/button";
 import { FormError } from "@/features/auth/components/form-error";
 import { can, requireCentre, requirePermission } from "@/features/centres/queries";
 import {
+  cancelInvitation,
   changeMemberRole,
   removeMember,
   resendInvitation,
   setMemberSuspended,
 } from "@/features/team/actions";
+import { CancelInvitationButton } from "@/features/team/components/cancel-invitation-button";
 import { ChangeRoleForm } from "@/features/team/components/change-role-form";
 import { RemoveMemberButton } from "@/features/team/components/remove-member-button";
 import { getTeamMember, listAssignableRoles, listScopes } from "@/features/team/queries";
@@ -25,6 +27,7 @@ const ERRORS: Record<string, string> = {
   rateLimited: "auth.errors.tooManyRequests",
   generic: "common.genericError",
   removeRefused: "team.errors.removeRefused",
+  emailFailed: "team.errors.emailFailed",
 };
 
 const NOTICES: Record<string, string> = {
@@ -125,7 +128,13 @@ async function Member({
             </Button>
           </form>
         ) : null}
-        {canDelete ? (
+        {canCreate && member.status === "invited" ? (
+          <CancelInvitationButton
+            action={cancelInvitation.bind(null, orgSlug, member.id)}
+            email={member.email ?? ""}
+          />
+        ) : null}
+        {canDelete && member.status !== "invited" ? (
           <RemoveMemberButton
             action={removeMember.bind(null, orgSlug, member.id)}
             memberName={name}

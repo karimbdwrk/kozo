@@ -67,6 +67,35 @@ function fromMembershipError(error: PostgresError): ActionState {
   return { error: "common.genericError" };
 }
 
+// Someone whose account is already confirmed gets our own e-mail: a sign-in
+// link, plus a one-time "choose my password" link (they may have confirmed an
+// earlier invitation without ever setting a password). Returns false when the
+// e-mail could not be sent.
+async function notifyExistingAccount(params: {
+  admin: ReturnType<typeof createAdminClient>;
+  email: string;
+  centreName: string;
+  origin: string;
+}): Promise<boolean> {
+  const link = await params.admin.auth.admin.generateLink({
+    type: "recovery",
+    email: params.email,
+  });
+  if (link.error) {
+    console.error("password link failed", { code: link.error.code });
+    return false;
+  }
+  const tokenHash = encodeURIComponent(link.data.properties.hashed_token);
+  return sendEmail(
+    addedToCentreEmail({
+      to: params.email,
+      centreName: params.centreName,
+      loginUrl: `${params.origin}/login`,
+      setPasswordUrl: `${params.origin}/auth/confirm?token_hash=${tokenHash}&type=recovery&next=${encodeURIComponent("/set-password")}`,
+    }),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Invite
 // ---------------------------------------------------------------------------
@@ -140,13 +169,13 @@ export async function inviteMember(
   }
 
   if (notifyExisting) {
-    await sendEmail(
-      addedToCentreEmail({
-        to: email,
-        centreName: centre.organization.name,
-        loginUrl: `${origin}/login`,
-      }),
-    );
+    const sent = await notifyExistingAccount({
+      admin,
+      email,
+      centreName: centre.organization.name,
+      origin,
+    });
+    if (!sent) redirect(`${teamPath(orgSlug)}?notice=invitedEmailFailed`);
   }
 
   // Same outcome whether the address already had an account or not.
@@ -180,14 +209,14 @@ export async function resendInvitation(orgSlug: string, membershipId: string): P
   });
 
   if (invite.error?.code === "email_exists") {
-    // The account was confirmed meanwhile: a sign-in link is what they need.
-    await sendEmail(
-      addedToCentreEmail({
-        to: member.email,
-        centreName: centre.organization.name,
-        loginUrl: `${origin}/login`,
-      }),
-    );
+    // The account is confirmed: sign-in link + "choose my password" link.
+    const sent = await notifyExistingAccount({
+      admin,
+      email: member.email,
+      centreName: centre.organization.name,
+      origin,
+    });
+    if (!sent) redirect(`${memberPath(orgSlug, membershipId)}?error=emailFailed`);
   } else if (invite.error) {
     const reason = invite.error.code === "over_email_send_rate_limit" ? "rateLimited" : "generic";
     if (reason === "generic") console.error("invite resend failed", { code: invite.error.code });
@@ -249,6 +278,39 @@ export async function removeMember(orgSlug: string, membershipId: string): Promi
     redirect(`${memberPath(orgSlug, membershipId)}?error=removeRefused`);
   }
   redirect(`${teamPath(orgSlug)}?notice=removed`);
+}
+
+// ---------------------------------------------------------------------------
+// Cancel a pending invitation (allowed to whoever may invite)
+// ---------------------------------------------------------------------------
+export async function cancelInvitation(orgSlug: string, membershipId: string): Promise<void> {
+  const centre = await authorize(orgSlug, "create");
+  if (!centre || !idSchema.safeParse(membershipId).success) {
+    redirect(`${teamPath(orgSlug)}?error=forbidden`);
+  }
+
+  const supabase = await createClient();
+  const { data: userId, error } = await supabase.rpc("cancel_invitation", {
+    p_membership_id: membershipId,
+  });
+  if (error || !userId) {
+    if (error && error.code !== "42501") console.error("cancel failed", { code: error.code });
+    redirect(`${teamPath(orgSlug)}?error=forbidden`);
+  }
+
+  // Delete the account if it was only created for this invitation: never
+  // confirmed, and no membership left in any centre.
+  const admin = createAdminClient();
+  const [{ data: account }, { count }] = await Promise.all([
+    admin.auth.admin.getUserById(userId),
+    admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", userId),
+  ]);
+  if (account.user && !account.user.email_confirmed_at && count === 0) {
+    const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
+    if (deleteError) console.error("unused account not deleted", { code: deleteError.code });
+  }
+
+  redirect(`${teamPath(orgSlug)}?notice=cancelled`);
 }
 
 // ---------------------------------------------------------------------------

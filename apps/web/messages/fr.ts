@@ -238,6 +238,7 @@ export const fr = {
   "team.columns.email": "Adresse e-mail",
   "team.columns.role": "Rôle",
   "team.columns.status": "Statut",
+  "team.columns.actions": "Actions",
   "team.filters.search": "Rechercher (nom ou e-mail)",
   "team.filters.status": "Statut",
   "team.filters.allStatuses": "Tous",
@@ -260,6 +261,7 @@ export const fr = {
   "team.actions.suspend": "Suspendre l'accès",
   "team.actions.reactivate": "Réactiver l'accès",
   "team.actions.remove": "Retirer du centre",
+  "team.actions.cancelInvitation": "Annuler l'invitation",
   "team.actions.changeRole": "Changer de rôle",
   "team.actions.backToTeam": "← Retour à l'équipe",
   "team.remove.title": "Retirer ce membre du centre ?",
@@ -267,10 +269,18 @@ export const fr = {
     "{name} n'aura plus accès à votre centre. Son compte Kozo et ses accès à d'autres centres sont conservés.",
   "team.remove.cancel": "Annuler",
   "team.remove.confirm": "Retirer",
+  "team.cancel.title": "Annuler cette invitation ?",
+  "team.cancel.description":
+    "{email} ne pourra plus rejoindre votre centre avec cette invitation. Vous pourrez l'inviter à nouveau plus tard.",
+  "team.cancel.back": "Retour",
+  "team.cancel.confirm": "Annuler l'invitation",
   "team.notices.invited": "Invitation envoyée.",
   "team.notices.removed": "Le membre a été retiré du centre.",
   "team.notices.resent": "Invitation renvoyée.",
   "team.notices.roleChanged": "Rôle modifié.",
+  "team.notices.cancelled": "Invitation annulée.",
+  "team.notices.invitedEmailFailed":
+    "Membre ajouté, mais l'e-mail de notification n'a pas pu être envoyé. Vérifiez la configuration de l'envoi d'e-mails, puis utilisez « Renvoyer l'invitation ».",
   "team.errors.roleRequired": "Choisissez un rôle.",
   "team.errors.roleNotAllowed": "Vous ne pouvez pas attribuer ce rôle.",
   "team.errors.companyRequired": "Choisissez l'entreprise de cette personne.",
@@ -280,6 +290,8 @@ export const fr = {
   "team.errors.lastOwner":
     "Impossible : votre centre doit garder au moins un membre actif avec le rôle Direction.",
   "team.errors.notInvited": "Cette personne a déjà accepté son invitation.",
+  "team.errors.emailFailed":
+    "L'e-mail n'a pas pu être envoyé. Vérifiez la configuration de l'envoi d'e-mails, puis réessayez.",
   "team.errors.removeRefused":
     "Impossible de retirer ce membre : c'est le dernier membre de la Direction, ou son rôle dépasse vos droits.",
 
@@ -287,6 +299,8 @@ export const fr = {
   "emails.addedToCentre.body":
     "Le centre de formation {centre} vous a ajouté à son espace Kozo. Connectez-vous avec votre compte habituel pour y accéder.",
   "emails.addedToCentre.button": "Me connecter",
+  "emails.addedToCentre.noPassword": "Vous n'avez pas encore de mot de passe ?",
+  "emails.addedToCentre.setPassword": "Choisir mon mot de passe",
   "emails.addedToCentre.footer":
     "Vous ne connaissez pas ce centre ? Ignorez cet e-mail ou contactez-le directement.",
 } as const;

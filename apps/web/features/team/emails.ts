@@ -9,12 +9,16 @@ export function addedToCentreEmail(params: {
   to: string;
   centreName: string;
   loginUrl: string;
+  setPasswordUrl: string;
 }): EmailMessage {
   const subject = t("emails.addedToCentre.subject").replace("{centre}", params.centreName);
   const body = t("emails.addedToCentre.body").replace("{centre}", params.centreName);
   const button = t("emails.addedToCentre.button");
+  const noPassword = t("emails.addedToCentre.noPassword");
+  const setPassword = t("emails.addedToCentre.setPassword");
   const footer = t("emails.addedToCentre.footer");
   const url = escapeHtml(params.loginUrl);
+  const passwordUrl = escapeHtml(params.setPasswordUrl);
 
   const html = `<!doctype html>
 <html lang="fr">
@@ -29,6 +33,7 @@ export function addedToCentreEmail(params: {
             <p style="margin:0 0 24px;">
               <a href="${url}" style="display:inline-block;background:#171717;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:12px 20px;border-radius:8px;">${escapeHtml(button)}</a>
             </p>
+            <p style="margin:0 0 24px;font-size:14px;line-height:1.5;">${escapeHtml(noPassword)} <a href="${passwordUrl}" style="color:#171717;">${escapeHtml(setPassword)}</a></p>
             <p style="margin:0;font-size:13px;line-height:1.5;color:#525252;">${escapeHtml(footer)}</p>
           </td></tr>
         </table>
@@ -37,6 +42,6 @@ export function addedToCentreEmail(params: {
   </body>
 </html>`;
 
-  const text = `${subject}\n\n${body}\n\n${button} : ${params.loginUrl}\n\n${footer}`;
+  const text = `${subject}\n\n${body}\n\n${button} : ${params.loginUrl}\n\n${noPassword} ${setPassword} : ${params.setPasswordUrl}\n\n${footer}`;
   return { to: params.to, subject, html, text };
 }
