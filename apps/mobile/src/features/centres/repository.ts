@@ -6,6 +6,10 @@ import { supabase } from "@/lib/supabase";
 export type CentreSummary = { name: string; slug: string };
 
 export async function listMyCentres(): Promise<CentreSummary[]> {
+  // After an invitation: the user's own invited memberships become active
+  // (database function; a no-op once done).
+  await supabase.rpc("activate_my_invitations");
+
   const { data, error } = await supabase
     .from("organizations")
     .select("name, slug")

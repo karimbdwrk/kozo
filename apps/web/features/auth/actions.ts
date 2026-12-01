@@ -8,11 +8,11 @@ import {
   signUpSchema,
   totpCodeSchema,
 } from "@kozo/shared";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/auth/guards";
+import { confirmUrl, siteOrigin } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 import { fromAuthError, fromZodError, type ActionState } from "./action-state";
@@ -26,19 +26,6 @@ const RAW_SVG_PREFIX = /^data:image\/svg\+xml;(?:charset=)?utf-8,/;
 function toQrCodeDataUrl(qrCode: string): string {
   const svg = qrCode.replace(RAW_SVG_PREFIX, "").trim();
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-async function siteOrigin(): Promise<string> {
-  const h = await headers();
-  const origin = h.get("origin");
-  if (origin) return origin;
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "https";
-  return `${proto}://${host}`;
-}
-
-function confirmUrl(origin: string, next: string): string {
-  return `${origin}/auth/confirm?next=${encodeURIComponent(next)}`;
 }
 
 // ---------------------------------------------------------------------------
