@@ -104,3 +104,23 @@ export function slugify(name: string): string {
     .slice(0, 50)
     .replace(/-+$/g, "");
 }
+
+// Changing one's password from "Mon profil" (the session is already at aal2).
+export const changePasswordSchema = z
+  .object({
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: AUTH_ERROR.passwordsDoNotMatch,
+    path: ["confirmPassword"],
+  });
+
+// Editing one's own name from "Mon profil".
+export const ownNameSchema = z.object({
+  firstName: personNameSchema,
+  lastName: personNameSchema,
+});
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type OwnNameInput = z.infer<typeof ownNameSchema>;

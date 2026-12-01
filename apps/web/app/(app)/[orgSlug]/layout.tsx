@@ -48,7 +48,12 @@ export default function CentreLayout({ children, params }: LayoutProps<"/[orgSlu
         <Suspense fallback={<span>{t("common.loading")}</span>}>
           <CentreHeader params={params} />
         </Suspense>
-        <SignOutButton />
+        <div className="flex items-center gap-4">
+          <Link href="/account" className="text-sm hover:underline">
+            {t("nav.account")}
+          </Link>
+          <SignOutButton />
+        </div>
       </header>
       {children satisfies ReactNode}
     </div>

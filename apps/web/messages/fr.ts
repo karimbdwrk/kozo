@@ -13,6 +13,7 @@ export const fr = {
   "nav.dashboard": "Tableau de bord",
   "nav.campuses": "Campus",
   "nav.team": "Équipe",
+  "nav.account": "Mon profil",
 
   "auth.errors.emailInvalid": "Saisissez une adresse e-mail valide.",
   "auth.errors.passwordRequired": "Saisissez votre mot de passe.",
@@ -320,6 +321,24 @@ export const fr = {
   "emails.invitation.signIn": "Connectez-vous directement",
   "emails.invitation.footer":
     "Vous ne connaissez pas ce centre ? Ignorez cet e-mail ou contactez-le directement.",
+
+  "account.title": "Mon profil",
+  "account.back": "← Retour",
+  "account.sections.info": "Mes informations",
+  "account.sections.password": "Mot de passe",
+  "account.sections.security": "Sécurité",
+  "account.sections.centres": "Mes centres",
+  "account.actions.saveName": "Enregistrer",
+  "account.actions.changePassword": "Changer mon mot de passe",
+  "account.notices.nameSaved": "Vos informations ont été enregistrées.",
+  "account.notices.passwordChanged": "Votre mot de passe a été changé.",
+  "account.security.totpOn": "Double authentification activée.",
+  "account.security.totpOff": "Double authentification non activée.",
+  "account.security.lostDevice":
+    "Nouveau téléphone ou application perdue ? Contactez le support de Kozo pour réinitialiser votre double authentification.",
+  "account.centres.empty": "Vous n'êtes membre d'aucun centre pour l'instant.",
+  "account.centres.unavailable": "Centre (accès non actif)",
+  "account.centres.open": "Ouvrir",
 } as const;
 
 export type MessageKey = keyof typeof fr;
