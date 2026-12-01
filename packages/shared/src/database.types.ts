@@ -51,6 +51,7 @@ export type Database = {
           subscription_status: Database["public"]["Enums"]["subscription_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled_modules?: Database["public"]["Enums"]["app_module"][]
@@ -100,6 +101,7 @@ export type Database = {
           siret: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address_line1: string
           address_line2?: string | null
@@ -151,6 +153,7 @@ export type Database = {
           siret: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -185,6 +188,7 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -222,6 +226,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -300,6 +305,7 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled_modules?: Database["public"]["Enums"]["app_module"][]
@@ -338,6 +344,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           billing_account_id: string
           center_type?: Database["public"]["Enums"]["center_type"]
@@ -378,6 +385,7 @@ export type Database = {
           last_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           first_name?: string
@@ -404,6 +412,7 @@ export type Database = {
           role_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           action: Database["public"]["Enums"]["permission_action"]
           created_at?: string
@@ -450,6 +459,7 @@ export type Database = {
           system_key: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
