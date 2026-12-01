@@ -2,17 +2,19 @@
 
 import {
   forgotPasswordSchema,
+  invitationLinkSchema,
   safeRedirectPath,
   setPasswordSchema,
   signInSchema,
   signUpSchema,
   totpCodeSchema,
 } from "@kozo/shared";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/auth/guards";
+import { writeOwnName } from "@/lib/profile-name";
+import { confirmUrl, siteOrigin } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 import { fromAuthError, fromZodError, type ActionState } from "./action-state";
@@ -26,19 +28,6 @@ const RAW_SVG_PREFIX = /^data:image\/svg\+xml;(?:charset=)?utf-8,/;
 function toQrCodeDataUrl(qrCode: string): string {
   const svg = qrCode.replace(RAW_SVG_PREFIX, "").trim();
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-async function siteOrigin(): Promise<string> {
-  const h = await headers();
-  const origin = h.get("origin");
-  if (origin) return origin;
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "https";
-  return `${proto}://${host}`;
-}
-
-function confirmUrl(origin: string, next: string): string {
-  return `${origin}/auth/confirm?next=${encodeURIComponent(next)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -100,7 +89,7 @@ export async function requestPasswordReset(
 }
 
 export async function setPassword(_prev: ActionState, input: unknown): Promise<ActionState> {
-  await requireUser();
+  const user = await requireUser();
   const parsed = setPasswordSchema.safeParse(input);
   if (!parsed.success) return fromZodError(parsed.error);
 
@@ -108,7 +97,33 @@ export async function setPassword(_prev: ActionState, input: unknown): Promise<A
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return fromAuthError(error);
 
+  // The person confirms their own name (see lib/profile-name.ts).
+  await writeOwnName(user.id, {
+    firstName: parsed.data.firstName,
+    lastName: parsed.data.lastName,
+  });
+
   redirect("/");
+}
+
+// Invitation link: the one-time token is only used here, when the person
+// clicks "Activer mon accès" (mail scanners that open links cannot use it up).
+export async function acceptInvitation(formData: FormData): Promise<void> {
+  const parsed = invitationLinkSchema.safeParse({
+    tokenHash: formData.get("tokenHash"),
+    type: formData.get("type"),
+  });
+  if (!parsed.success) redirect("/auth/error");
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({
+    type: parsed.data.type,
+    token_hash: parsed.data.tokenHash,
+  });
+  if (error) redirect("/auth/error");
+
+  // The proxy sends them to TOTP verification first if they already have it.
+  redirect("/set-password");
 }
 
 export async function signOut(): Promise<void> {

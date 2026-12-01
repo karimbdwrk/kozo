@@ -10,6 +10,9 @@ import { createClient } from "@/lib/supabase/server";
 async function CentreRouter() {
   await requireAal2();
   const supabase = await createClient();
+  // First sign-in with MFA after an invitation: the invited memberships of
+  // this user become active (database function, only for their own ones).
+  await supabase.rpc("activate_my_invitations");
   // RLS only returns centres where the user has an active membership.
   const { data: centres, error } = await supabase
     .from("organizations")

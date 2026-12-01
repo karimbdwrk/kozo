@@ -31,7 +31,7 @@ export const newPasswordSchema = z
   .min(PASSWORD_MIN_LENGTH, AUTH_ERROR.passwordTooShort)
   .max(PASSWORD_MAX_LENGTH, AUTH_ERROR.passwordTooLong);
 
-const personNameSchema = z
+export const personNameSchema = z
   .string()
   .trim()
   .min(1, AUTH_ERROR.nameRequired)
@@ -54,8 +54,11 @@ export const forgotPasswordSchema = z.object({
   email: emailSchema,
 });
 
+// Also used when accepting an invitation: the person checks their name.
 export const setPasswordSchema = z
   .object({
+    firstName: personNameSchema,
+    lastName: personNameSchema,
     password: newPasswordSchema,
     confirmPassword: z.string(),
   })
@@ -101,3 +104,23 @@ export function slugify(name: string): string {
     .slice(0, 50)
     .replace(/-+$/g, "");
 }
+
+// Changing one's password from "Mon profil" (the session is already at aal2).
+export const changePasswordSchema = z
+  .object({
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: AUTH_ERROR.passwordsDoNotMatch,
+    path: ["confirmPassword"],
+  });
+
+// Editing one's own name from "Mon profil".
+export const ownNameSchema = z.object({
+  firstName: personNameSchema,
+  lastName: personNameSchema,
+});
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type OwnNameInput = z.infer<typeof ownNameSchema>;

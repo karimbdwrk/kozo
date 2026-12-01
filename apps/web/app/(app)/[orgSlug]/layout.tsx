@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
-import { requireCentre } from "@/features/centres/queries";
+import { can, requireCentre } from "@/features/centres/queries";
 import { t } from "@/lib/i18n";
 
 async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }) {
@@ -28,6 +28,13 @@ async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }
               </Link>
             </li>
           ) : null}
+          {can(centre, "team", "read") ? (
+            <li>
+              <Link href={`/${orgSlug}/team`} className="hover:underline">
+                {t("nav.team")}
+              </Link>
+            </li>
+          ) : null}
         </ul>
       </nav>
     </div>
@@ -41,7 +48,12 @@ export default function CentreLayout({ children, params }: LayoutProps<"/[orgSlu
         <Suspense fallback={<span>{t("common.loading")}</span>}>
           <CentreHeader params={params} />
         </Suspense>
-        <SignOutButton />
+        <div className="flex items-center gap-4">
+          <Link href="/account" className="text-sm hover:underline">
+            {t("nav.account")}
+          </Link>
+          <SignOutButton />
+        </div>
       </header>
       {children satisfies ReactNode}
     </div>

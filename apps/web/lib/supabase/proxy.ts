@@ -13,12 +13,20 @@ const PUBLIC_PATHS = [
   "/check-email",
   "/auth/confirm",
   "/auth/error",
+  // Invitation links: the token is only used when the button is clicked.
+  "/invitation",
 ];
 // Pages that make no sense once fully signed in.
 const GUEST_ONLY_PATHS = ["/login", "/signup", "/forgot-password", "/check-email"];
 // Pages allowed while the second factor is not set up / not verified yet.
-const ENROLL_ALLOWED_PATHS = ["/mfa/enroll", "/set-password", "/auth/confirm", "/auth/error"];
-const VERIFY_ALLOWED_PATHS = ["/mfa/verify", "/auth/confirm", "/auth/error"];
+const ENROLL_ALLOWED_PATHS = [
+  "/mfa/enroll",
+  "/set-password",
+  "/auth/confirm",
+  "/auth/error",
+  "/invitation",
+];
+const VERIFY_ALLOWED_PATHS = ["/mfa/verify", "/auth/confirm", "/auth/error", "/invitation"];
 
 function matches(pathname: string, paths: string[]) {
   return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));

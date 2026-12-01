@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   AUTH_ERROR,
+  changePasswordSchema,
+  ownNameSchema,
   createCentreSchema,
   setPasswordSchema,
   signInSchema,
@@ -61,10 +63,22 @@ describe("signUpSchema", () => {
 describe("setPasswordSchema", () => {
   it("requires both passwords to match", () => {
     const result = setPasswordSchema.safeParse({
+      firstName: "Ada",
+      lastName: "Lovelace",
       password: "a-long-enough-pass",
       confirmPassword: "another-long-pass",
     });
     expect(firstError(result)).toBe(AUTH_ERROR.passwordsDoNotMatch);
+  });
+
+  it("requires a first and last name", () => {
+    const result = setPasswordSchema.safeParse({
+      firstName: " ",
+      lastName: "Lovelace",
+      password: "a-long-enough-pass",
+      confirmPassword: "a-long-enough-pass",
+    });
+    expect(result.success).toBe(false);
   });
 });
 
@@ -98,5 +112,29 @@ describe("slugify", () => {
   it("produces a slug accepted by the schema", () => {
     const slug = slugify("Centre de formation professionnelle de la région Auvergne-Rhône-Alpes");
     expect(createCentreSchema.safeParse({ name: "x x", slug }).success).toBe(true);
+  });
+});
+
+describe("changePasswordSchema", () => {
+  it("requires a long enough password, typed twice", () => {
+    expect(
+      changePasswordSchema.safeParse({ password: "short", confirmPassword: "short" }).success,
+    ).toBe(false);
+    expect(
+      changePasswordSchema.safeParse({
+        password: "a-long-enough-pass",
+        confirmPassword: "a-long-enough-pass",
+      }).success,
+    ).toBe(true);
+  });
+});
+
+describe("ownNameSchema", () => {
+  it("trims names and requires both", () => {
+    expect(ownNameSchema.parse({ firstName: " Ada ", lastName: "Lovelace" })).toEqual({
+      firstName: "Ada",
+      lastName: "Lovelace",
+    });
+    expect(ownNameSchema.safeParse({ firstName: "", lastName: "Lovelace" }).success).toBe(false);
   });
 });

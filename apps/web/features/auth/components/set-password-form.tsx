@@ -12,17 +12,33 @@ import { FormError } from "./form-error";
 import { FormField } from "./form-field";
 import { useServerAction } from "./use-server-action";
 
-export function SetPasswordForm() {
+export function SetPasswordForm({ firstName, lastName }: { firstName: string; lastName: string }) {
   const { state, submit, pending } = useServerAction(setPassword);
   const form = useForm({
     resolver: zodResolver(setPasswordSchema),
-    defaultValues: { password: "", confirmPassword: "" },
+    defaultValues: { firstName, lastName, password: "", confirmPassword: "" },
   });
   const errors = form.formState.errors;
 
   return (
     <form noValidate className="grid gap-4" onSubmit={form.handleSubmit(submit)}>
       <FormError error={state.error} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          id="firstName"
+          autoComplete="given-name"
+          label={t("auth.fields.firstName")}
+          error={errors.firstName?.message ?? state.fieldErrors?.firstName}
+          {...form.register("firstName")}
+        />
+        <FormField
+          id="lastName"
+          autoComplete="family-name"
+          label={t("auth.fields.lastName")}
+          error={errors.lastName?.message ?? state.fieldErrors?.lastName}
+          {...form.register("lastName")}
+        />
+      </div>
       <FormField
         id="password"
         type="password"
