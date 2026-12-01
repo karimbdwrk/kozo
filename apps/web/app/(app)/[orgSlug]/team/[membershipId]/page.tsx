@@ -13,9 +13,11 @@ import {
   removeMember,
   resendInvitation,
   setMemberSuspended,
+  updateMemberName,
 } from "@/features/team/actions";
 import { CancelInvitationButton } from "@/features/team/components/cancel-invitation-button";
 import { ChangeRoleForm } from "@/features/team/components/change-role-form";
+import { MemberNameForm } from "@/features/team/components/member-name-form";
 import { RemoveMemberButton } from "@/features/team/components/remove-member-button";
 import { getTeamMember, listAssignableRoles, listScopes } from "@/features/team/queries";
 import { roleLabel } from "@/features/team/role-label";
@@ -34,6 +36,7 @@ const ERRORS: Record<string, string> = {
 const NOTICES: Record<string, string> = {
   resent: "team.notices.resent",
   roleChanged: "team.notices.roleChanged",
+  nameSaved: "team.notices.nameSaved",
 };
 
 async function Member({
@@ -89,6 +92,19 @@ async function Member({
         <dt className="text-muted-foreground">{t("team.columns.status")}</dt>
         <dd>{t(`team.status.${member.status}`)}</dd>
       </dl>
+
+      {canChangeRole ? (
+        <section className="grid gap-3">
+          <h2 className="font-medium">{t("team.member.infoSection")}</h2>
+          <MemberNameForm
+            action={updateMemberName.bind(null, orgSlug, member.id)}
+            defaultValues={{
+              firstName: member.first_name ?? "",
+              lastName: member.last_name ?? "",
+            }}
+          />
+        </section>
+      ) : null}
 
       {canChangeRole ? (
         <section className="grid gap-3">

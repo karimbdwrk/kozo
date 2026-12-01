@@ -257,6 +257,9 @@ export const fr = {
   "team.invite.emailNotConfigured":
     "L'envoi d'e-mails n'est pas configuré : les invitations ne peuvent pas partir. Ajoutez RESEND_API_KEY et EMAIL_FROM à la configuration du serveur.",
   "team.member.roleSection": "Rôle",
+  "team.member.infoSection": "Informations",
+  "team.member.nameHint":
+    "Le nom est commun à tous les centres où cette personne est inscrite. L'adresse e-mail ne peut être changée que par la personne elle-même.",
   "team.fields.email": "Adresse e-mail",
   "team.fields.emailHint": "Un compte = une adresse e-mail personnelle.",
   "team.fields.role": "Rôle",
@@ -273,6 +276,7 @@ export const fr = {
   "team.actions.remove": "Retirer du centre",
   "team.actions.cancelInvitation": "Annuler l'invitation",
   "team.actions.changeRole": "Changer de rôle",
+  "team.actions.saveName": "Enregistrer",
   "team.actions.backToTeam": "← Retour à l'équipe",
   "team.remove.title": "Retirer ce membre du centre ?",
   "team.remove.description":
@@ -288,6 +292,7 @@ export const fr = {
   "team.notices.removed": "Le membre a été retiré du centre.",
   "team.notices.resent": "Invitation renvoyée.",
   "team.notices.roleChanged": "Rôle modifié.",
+  "team.notices.nameSaved": "Informations enregistrées.",
   "team.notices.cancelled": "Invitation annulée.",
   "team.errors.roleRequired": "Choisissez un rôle.",
   "team.errors.roleNotAllowed": "Vous ne pouvez pas attribuer ce rôle.",

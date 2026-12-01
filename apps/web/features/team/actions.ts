@@ -1,6 +1,11 @@
 "use server";
 
-import { inviteMemberSchema, memberRoleSchema, type MemberRoleInput } from "@kozo/shared";
+import {
+  inviteMemberSchema,
+  memberNameSchema,
+  memberRoleSchema,
+  type MemberRoleInput,
+} from "@kozo/shared";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -329,6 +334,36 @@ export async function cancelInvitation(orgSlug: string, membershipId: string): P
   }
 
   redirect(`${teamPath(orgSlug)}?notice=cancelled`);
+}
+
+// ---------------------------------------------------------------------------
+// Correct a member's name (team:update, role the caller may manage)
+// ---------------------------------------------------------------------------
+export async function updateMemberName(
+  orgSlug: string,
+  membershipId: string,
+  _prev: ActionState,
+  input: unknown,
+): Promise<ActionState> {
+  const centre = await authorize(orgSlug, "update");
+  if (!centre || !idSchema.safeParse(membershipId).success) return { error: "common.forbidden" };
+
+  const parsed = memberNameSchema.safeParse(input);
+  if (!parsed.success) return fromZodError(parsed.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_member_name", {
+    p_membership_id: membershipId,
+    p_first_name: parsed.data.firstName,
+    p_last_name: parsed.data.lastName,
+  });
+  if (error) {
+    if (error.code === "42501") return { error: "common.forbidden" };
+    console.error("member name update failed", { code: error.code });
+    return { error: "common.genericError" };
+  }
+
+  redirect(`${memberPath(orgSlug, membershipId)}?notice=nameSaved`);
 }
 
 // ---------------------------------------------------------------------------

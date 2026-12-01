@@ -30,6 +30,14 @@ export const inviteMemberSchema = memberRoleSchema.extend({
   lastName: personNameSchema,
 });
 
+// A member's name, corrected by the centre.
+export const memberNameSchema = z.object({
+  firstName: personNameSchema,
+  lastName: personNameSchema,
+});
+
+export type MemberNameInput = z.output<typeof memberNameSchema>;
+
 export type MemberRoleFormValues = z.input<typeof memberRoleSchema>;
 export type MemberRoleInput = z.output<typeof memberRoleSchema>;
 export type InviteMemberFormValues = z.input<typeof inviteMemberSchema>;
