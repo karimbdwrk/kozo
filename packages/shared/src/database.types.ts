@@ -621,6 +621,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_member_name: {
+        Args: { p_first_name: string; p_last_name: string; p_membership_id: string }
+        Returns: undefined
+      }
       create_organization: {
         Args: {
           p_center_type?: Database["public"]["Enums"]["center_type"]
