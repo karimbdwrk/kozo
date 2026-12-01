@@ -380,6 +380,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          email: string | null
           first_name: string
           id: string
           last_name: string
@@ -388,6 +389,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          email?: string | null
           first_name?: string
           id: string
           last_name?: string
@@ -395,6 +397,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          email?: string | null
           first_name?: string
           id?: string
           last_name?: string
@@ -544,9 +547,76 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      team_members: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          email: string | null
+          first_name: string | null
+          funder_id: string | null
+          id: string
+          last_name: string | null
+          organization_id: string
+          role_id: string
+          role_is_owner: boolean
+          role_kind: Database["public"]["Enums"]["role_kind"]
+          role_name: string
+          role_system_key: string | null
+          status: Database["public"]["Enums"]["membership_status"]
+          user_id: string
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "memberships_company_id_organization_id_fkey"
+            columns: ["company_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "memberships_funder_id_organization_id_fkey"
+            columns: ["funder_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "funders"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "memberships_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "memberships_role_id_organization_id_fkey"
+            columns: ["role_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "memberships_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      activate_my_invitations: { Args: Record<PropertyKey, never>; Returns: number }
+      assignable_role_ids: { Args: { p_org: string }; Returns: string[] }
+      change_member_role: {
+        Args: {
+          p_company_id?: string
+          p_funder_id?: string
+          p_membership_id: string
+          p_role_id: string
+        }
+        Returns: undefined
+      }
       create_organization: {
         Args: {
           p_center_type?: Database["public"]["Enums"]["center_type"]
