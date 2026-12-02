@@ -963,7 +963,7 @@ export type Database = {
         }
         Returns: string
       }
-      mfa_required: { Args: never; Returns: boolean }
+      mfa_required: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_sessions: {
         Args: { p_from: string; p_to: string }
         Returns: {
