@@ -3,6 +3,7 @@ import type { Database } from "@kozo/shared";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { fetchMfaRequired } from "@/lib/auth/mfa-required";
 import { publicEnv } from "@/lib/env";
 
 // Pages reachable without a session.
@@ -33,7 +34,7 @@ function matches(pathname: string, paths: string[]) {
 }
 
 // Refreshes the Supabase session cookie and enforces the auth flow:
-// sign in -> set up / verify TOTP (mandatory for everyone) -> app.
+// sign in -> set up / verify TOTP (setup only when MFA is required) -> app.
 // This is a first gate only: pages, Server Actions and RLS check again.
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -84,10 +85,13 @@ export async function updateSession(request: NextRequest) {
   }
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const currentLevel = toAuthenticatorLevel(aal?.currentLevel);
+  const nextLevel = toAuthenticatorLevel(aal?.nextLevel);
   const step = resolveAuthStep({
     hasSession: true,
-    currentLevel: toAuthenticatorLevel(aal?.currentLevel),
-    nextLevel: toAuthenticatorLevel(aal?.nextLevel),
+    currentLevel,
+    nextLevel,
+    mfaRequired: await fetchMfaRequired(supabase, currentLevel, nextLevel),
   });
 
   if (step === "enroll-mfa") {
@@ -103,7 +107,7 @@ export async function updateSession(request: NextRequest) {
     return redirectTo("/mfa/verify", safeRedirectPath(next));
   }
 
-  // Fully authenticated (aal2).
+  // Fully authenticated.
   if (matches(pathname, GUEST_ONLY_PATHS) || matches(pathname, ["/mfa"])) {
     return redirectTo(safeRedirectPath(request.nextUrl.searchParams.get("next")));
   }

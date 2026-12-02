@@ -2,6 +2,9 @@
 begin;
 select plan(9);
 
+-- These checks are about mandatory two-factor authentication.
+update private.platform_settings set require_mfa = true;
+
 select tests.seed_two_centres();
 
 create function tests.membership(p_key text, p_slug text)

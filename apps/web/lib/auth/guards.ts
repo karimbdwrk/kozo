@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
+import { fetchMfaRequired } from "@/lib/auth/mfa-required";
 import { createClient } from "@/lib/supabase/server";
 
 // Server-side guards. The proxy is only a first gate: every page and Server
@@ -25,15 +26,19 @@ export async function requireUser(): Promise<User> {
   return user;
 }
 
-// MFA is mandatory: data access requires a session that verified its TOTP.
+// Data access requires the second factor when the user has one, or when MFA is
+// required for everyone (public.mfa_required()). RLS applies the same rule.
 export async function requireAal2(): Promise<User> {
   const user = await requireUser();
   const supabase = await createClient();
   const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const currentLevel = toAuthenticatorLevel(data?.currentLevel);
+  const nextLevel = toAuthenticatorLevel(data?.nextLevel);
   const step = resolveAuthStep({
     hasSession: true,
-    currentLevel: toAuthenticatorLevel(data?.currentLevel),
-    nextLevel: toAuthenticatorLevel(data?.nextLevel),
+    currentLevel,
+    nextLevel,
+    mfaRequired: await fetchMfaRequired(supabase, currentLevel, nextLevel),
   });
   if (step === "enroll-mfa") redirect("/mfa/enroll");
   if (step === "verify-mfa") redirect("/mfa/verify");

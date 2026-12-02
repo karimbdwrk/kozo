@@ -2,6 +2,9 @@
 begin;
 select plan(27);
 
+-- These checks are about mandatory two-factor authentication.
+update private.platform_settings set require_mfa = true;
+
 select tests.seed_two_centres();
 
 -- A campus in B, created as postgres (bypasses RLS).
