@@ -2,6 +2,9 @@
 begin;
 select plan(28);
 
+-- These checks are about mandatory two-factor authentication.
+update private.platform_settings set require_mfa = true;
+
 select tests.seed_two_centres();
 select tests.create_user('trainer_a');
 select tests.create_user('learner_a2');

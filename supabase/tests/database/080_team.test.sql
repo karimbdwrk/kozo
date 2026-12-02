@@ -3,6 +3,9 @@
 begin;
 select plan(30);
 
+-- These checks are about mandatory two-factor authentication.
+update private.platform_settings set require_mfa = true;
+
 select tests.seed_two_centres();
 
 -- Membership id of a user in a centre.
