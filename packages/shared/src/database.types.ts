@@ -39,6 +39,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      attendance_records: {
+        Row: {
+          created_at: string
+          id: string
+          membership_id: string
+          method: Database["public"]["Enums"]["attendance_method"]
+          organization_id: string
+          reason: string | null
+          recorded_at: string
+          recorded_by_membership_id: string | null
+          session_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          membership_id?: string
+          method?: Database["public"]["Enums"]["attendance_method"]
+          organization_id?: string
+          reason?: string | null
+          recorded_at?: string
+          recorded_by_membership_id?: string | null
+          session_id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          membership_id?: string
+          method?: Database["public"]["Enums"]["attendance_method"]
+          organization_id?: string
+          reason?: string | null
+          recorded_at?: string
+          recorded_by_membership_id?: string | null
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       billing_accounts: {
         Row: {
           created_at: string
@@ -943,6 +982,41 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      attendance_attest: {
+        Args: { p_membership_id: string; p_reason: string; p_session_id: string }
+        Returns: undefined
+      }
+      attendance_qr: {
+        Args: { p_session_id: string }
+        Returns: {
+          server_now: string
+          token: string
+          token_expires_at: string
+          window_closes_at: string
+          window_opens_at: string
+        }[]
+      }
+      attendance_scan: {
+        Args: { p_token: string }
+        Returns: {
+          already_recorded: boolean
+          recorded_at: string
+          session_id: string
+        }[]
+      }
+      attendance_sessions: {
+        Args: { p_from: string; p_org: string; p_to: string }
+        Returns: {
+          cohort_name: string
+          ends_at: string
+          id: string
+          module_name: string
+          room_name: string
+          starts_at: string
+          status: Database["public"]["Enums"]["session_status"]
+          trainer_name: string
+        }[]
+      }
       assignable_role_ids: { Args: { p_org: string }; Returns: string[] }
       cancel_invitation: { Args: { p_membership_id: string }; Returns: string }
       change_member_role: {
@@ -984,6 +1058,15 @@ export type Database = {
           visio_url: string
         }[]
       }
+      session_attendance: {
+        Args: { p_session_id: string }
+        Returns: {
+          learner_name: string
+          membership_id: string
+          method: Database["public"]["Enums"]["attendance_method"]
+          recorded_at: string
+        }[]
+      }
       update_member_name: {
         Args: {
           p_first_name: string
@@ -1005,6 +1088,7 @@ export type Database = {
         | "companies"
         | "funders"
         | "news"
+      attendance_method: "qr" | "qr_geo" | "email_link" | "trainer_attested"
       center_type: "of" | "cfa" | "regulated"
       membership_status: "invited" | "active" | "suspended"
       permission_action: "create" | "read" | "update" | "delete"
@@ -1171,6 +1255,7 @@ export const Constants = {
         "funders",
         "news",
       ],
+      attendance_method: ["qr", "qr_geo", "email_link", "trainer_attested"],
       center_type: ["of", "cfa", "regulated"],
       membership_status: ["invited", "active", "suspended"],
       permission_action: ["create", "read", "update", "delete"],
