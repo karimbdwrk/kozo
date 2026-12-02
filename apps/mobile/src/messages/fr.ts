@@ -45,6 +45,30 @@ export const fr = {
   "auth.mfaVerify.lostDevice":
     "Téléphone perdu ? Contactez le support de Kozo pour réinitialiser votre double authentification.",
 
+  "authenticator.enroll.explain":
+    "L'application Kozo s'occupe de tout : pas d'autre application à installer, aucun code à recopier sur ce téléphone.",
+  "authenticator.enroll.website":
+    "Pour vous connecter au site web, l'application vous donnera un code à 6 chiffres (menu « Code de connexion »).",
+  "authenticator.enroll.activate": "Activer avec l'application Kozo",
+  "authenticator.enroll.useOther": "Utiliser une autre application d'authentification",
+  "authenticator.enroll.backToKozo": "Revenir : utiliser l'application Kozo",
+  "authenticator.verify.auto": "Vérification en cours…",
+  "authenticator.code.title": "Code de connexion",
+  "authenticator.code.description":
+    "Saisissez ce code sur le site web de Kozo quand il vous demande la double authentification.",
+  "authenticator.code.expires": "Nouveau code dans {seconds} s",
+  "authenticator.code.never":
+    "Ne communiquez jamais ce code, même à quelqu'un qui se présente comme votre centre ou Kozo.",
+  "authenticator.code.none":
+    "Cette application ne génère pas encore vos codes. Activez-la depuis l'écran d'accueil.",
+  "authenticator.code.back": "Retour",
+  "authenticator.home.showCode": "Code de connexion pour le site web",
+  "authenticator.home.offer":
+    "Recevez vos codes de connexion directement dans l'application Kozo, sans autre application.",
+  "authenticator.home.activate": "Utiliser l'application Kozo pour mes codes",
+  "authenticator.errors.storage":
+    "Impossible d'enregistrer la clé sur ce téléphone. Utilisez une autre application d'authentification.",
+
   "home.title": "Mes centres",
   "home.empty": "Votre centre ne vous a pas encore donné accès. Contactez-le si besoin.",
 } as const;

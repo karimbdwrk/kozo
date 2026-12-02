@@ -126,9 +126,10 @@ export async function acceptInvitation(formData: FormData): Promise<void> {
   redirect("/set-password");
 }
 
+// Signs out this browser only: the Kozo app on the phone stays signed in.
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }
 
@@ -199,14 +200,20 @@ export async function verifyMfa(_prev: ActionState, input: unknown): Promise<Act
   const supabase = await createClient();
   const { data: factors, error: listError } = await supabase.auth.mfa.listFactors();
   if (listError) return fromAuthError(listError);
-  const factor = factors.totp[0];
-  if (!factor) redirect("/mfa/enroll");
+  if (factors.totp.length === 0) redirect("/mfa/enroll");
 
-  const { error } = await supabase.auth.mfa.challengeAndVerify({
-    factorId: factor.id,
-    code: parsed.data.code,
-  });
-  if (error) return fromAuthError(error);
-
-  redirect(safeRedirectPath(parsed.data.next));
+  // A user may have several authenticators (the Kozo app and another app):
+  // the code matches only one of them, so try each. Only a wrong code is worth
+  // trying on the next one (not a rate limit).
+  let lastError: { code?: string | undefined } | null = null;
+  for (const factor of factors.totp) {
+    const { error } = await supabase.auth.mfa.challengeAndVerify({
+      factorId: factor.id,
+      code: parsed.data.code,
+    });
+    if (!error) redirect(safeRedirectPath(parsed.data.next));
+    lastError = error;
+    if (error.code !== "mfa_verification_failed") break;
+  }
+  return fromAuthError(lastError);
 }

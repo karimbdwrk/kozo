@@ -79,6 +79,14 @@ export const fr = {
   "auth.mfaEnroll.description":
     "La double authentification est obligatoire. Elle protège les données de votre centre et de vos apprenants.",
   "auth.mfaEnroll.start": "Commencer",
+  "auth.mfaEnroll.kozoApp.title": "Avec l'application Kozo (recommandé)",
+  "auth.mfaEnroll.kozoApp.step1": "Installez l'application Kozo sur votre téléphone.",
+  "auth.mfaEnroll.kozoApp.step2":
+    "Connectez-vous avec la même adresse e-mail et le même mot de passe, puis touchez « Activer avec l'application Kozo ».",
+  "auth.mfaEnroll.kozoApp.step3":
+    "Revenez ici et reconnectez-vous : le site vous demandera le code à 6 chiffres affiché par l'application (menu « Code de connexion pour le site web »).",
+  "auth.mfaEnroll.kozoApp.continue": "C'est fait, me reconnecter",
+  "auth.mfaEnroll.otherApp.title": "Ou avec une autre application d'authentification",
   "auth.mfaEnroll.step1":
     "Installez une application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password…).",
   "auth.mfaEnroll.step2": "Scannez ce QR code avec l'application.",
@@ -89,7 +97,7 @@ export const fr = {
 
   "auth.mfaVerify.title": "Double authentification",
   "auth.mfaVerify.description":
-    "Saisissez le code à 6 chiffres de votre application d'authentification.",
+    "Saisissez le code à 6 chiffres de votre application d'authentification, ou de l'application Kozo (menu « Code de connexion pour le site web »).",
   "auth.mfaVerify.submit": "Valider",
   "auth.mfaVerify.lostDevice":
     "Téléphone perdu ? Contactez le support de Kozo pour réinitialiser votre double authentification.",

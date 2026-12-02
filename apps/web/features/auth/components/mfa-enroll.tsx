@@ -3,10 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { totpCodeSchema } from "@kozo/shared";
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { ActionState } from "@/features/auth/action-state";
 import { confirmMfaEnrollment, startMfaEnrollment } from "@/features/auth/actions";
 import { t } from "@/lib/i18n";
@@ -37,17 +38,45 @@ export function MfaEnroll() {
 
   if (!enrollment) {
     return (
-      <div className="grid gap-4">
-        <FormError error={startError} />
-        <p className="text-sm">{t("auth.mfaEnroll.step1")}</p>
-        <Button type="button" onClick={start} disabled={starting}>
-          {starting ? t("common.loading") : t("auth.mfaEnroll.start")}
-        </Button>
+      <div className="grid gap-6">
+        <section className="grid gap-3 rounded-lg border p-4" aria-labelledby="kozo-app-title">
+          <h2 id="kozo-app-title" className="font-medium">
+            {t("auth.mfaEnroll.kozoApp.title")}
+          </h2>
+          <ol className="grid list-decimal gap-1 pl-5 text-sm">
+            <li>{t("auth.mfaEnroll.kozoApp.step1")}</li>
+            <li>{t("auth.mfaEnroll.kozoApp.step2")}</li>
+            <li>{t("auth.mfaEnroll.kozoApp.step3")}</li>
+          </ol>
+          <ContinueAfterApp />
+        </section>
+        <section className="grid gap-3" aria-labelledby="other-app-title">
+          <h2 id="other-app-title" className="font-medium">
+            {t("auth.mfaEnroll.otherApp.title")}
+          </h2>
+          <FormError error={startError} />
+          <p className="text-sm">{t("auth.mfaEnroll.step1")}</p>
+          <Button type="button" variant="outline" onClick={start} disabled={starting}>
+            {starting ? t("common.loading") : t("auth.mfaEnroll.start")}
+          </Button>
+        </section>
       </div>
     );
   }
 
   return <MfaEnrollConfirm enrollment={enrollment} />;
+}
+
+// The app enrolls the factor on the phone, which signs this browser out
+// (Supabase revokes other sessions). A plain link: the session may already be
+// gone, so no Server Action here. If the app has not finished yet, the proxy
+// simply brings the user back to this page.
+function ContinueAfterApp() {
+  return (
+    <Link href="/login" prefetch={false} className={buttonVariants()}>
+      {t("auth.mfaEnroll.kozoApp.continue")}
+    </Link>
+  );
 }
 
 function MfaEnrollConfirm({ enrollment }: { enrollment: Enrollment }) {
