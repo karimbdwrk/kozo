@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
-import { can, requireCentre } from "@/features/centres/queries";
+import { can, hasModule, requireCentre } from "@/features/centres/queries";
 import { t } from "@/lib/i18n";
 
 async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }) {
@@ -31,6 +31,11 @@ async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }
           {can(centre, "planning", "read") ? (
             <>
               <li>
+                <Link href={`/${orgSlug}/planning`} className="hover:underline">
+                  {t("nav.planning")}
+                </Link>
+              </li>
+              <li>
                 <Link href={`/${orgSlug}/trainings`} className="hover:underline">
                   {t("nav.trainings")}
                 </Link>
@@ -41,6 +46,13 @@ async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }
                 </Link>
               </li>
             </>
+          ) : null}
+          {can(centre, "settings", "update") && hasModule(centre, "planning") ? (
+            <li>
+              <Link href={`/${orgSlug}/settings`} className="hover:underline">
+                {t("nav.settings")}
+              </Link>
+            </li>
           ) : null}
           {can(centre, "team", "read") ? (
             <li>

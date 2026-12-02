@@ -9,3 +9,5 @@ export * from "./campuses/geocoding";
 export * from "./rooms/schemas";
 export * from "./team/schemas";
 export * from "./planning/schemas";
+export * from "./planning/time";
+export * from "./planning/sessions";

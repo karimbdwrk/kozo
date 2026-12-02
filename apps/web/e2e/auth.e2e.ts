@@ -9,6 +9,8 @@ test.describe("access control", () => {
     "/centre-a",
     "/centre-a/trainings",
     "/centre-a/cohorts",
+    "/centre-a/planning",
+    "/centre-a/settings",
     "/onboarding",
     "/mfa/verify",
     "/mfa/enroll",
