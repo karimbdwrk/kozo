@@ -8,3 +8,4 @@ export * from "./campuses/schemas";
 export * from "./campuses/geocoding";
 export * from "./rooms/schemas";
 export * from "./team/schemas";
+export * from "./planning/schemas";

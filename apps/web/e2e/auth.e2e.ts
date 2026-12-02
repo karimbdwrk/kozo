@@ -4,7 +4,15 @@ import { expect, test } from "@playwright/test";
 // Full sign-up -> e-mail -> TOTP -> centre creation is tested manually for now.
 
 test.describe("access control", () => {
-  for (const path of ["/", "/centre-a", "/onboarding", "/mfa/verify", "/mfa/enroll"]) {
+  for (const path of [
+    "/",
+    "/centre-a",
+    "/centre-a/trainings",
+    "/centre-a/cohorts",
+    "/onboarding",
+    "/mfa/verify",
+    "/mfa/enroll",
+  ]) {
     test(`${path} requires signing in`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login\?next=/);
