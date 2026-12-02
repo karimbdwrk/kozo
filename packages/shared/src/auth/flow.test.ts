@@ -8,46 +8,76 @@ describe("resolveAuthStep", () => {
   });
 
   it("asks to enroll a factor when the user has none", () => {
-    expect(resolveAuthStep({ hasSession: true, currentLevel: "aal1", nextLevel: "aal1", mfaRequired: true })).toBe(
-      "enroll-mfa",
-    );
+    expect(
+      resolveAuthStep({
+        hasSession: true,
+        currentLevel: "aal1",
+        nextLevel: "aal1",
+        mfaRequired: true,
+      }),
+    ).toBe("enroll-mfa");
   });
 
   it("treats unknown levels as needing enrollment (fail closed)", () => {
-    expect(resolveAuthStep({ hasSession: true, currentLevel: null, nextLevel: null, mfaRequired: true })).toBe(
-      "enroll-mfa",
-    );
+    expect(
+      resolveAuthStep({ hasSession: true, currentLevel: null, nextLevel: null, mfaRequired: true }),
+    ).toBe("enroll-mfa");
   });
 
   it("asks to verify when a factor exists but the session is aal1", () => {
-    expect(resolveAuthStep({ hasSession: true, currentLevel: "aal1", nextLevel: "aal2", mfaRequired: true })).toBe(
-      "verify-mfa",
-    );
+    expect(
+      resolveAuthStep({
+        hasSession: true,
+        currentLevel: "aal1",
+        nextLevel: "aal2",
+        mfaRequired: true,
+      }),
+    ).toBe("verify-mfa");
   });
 
   it("is authenticated at aal2", () => {
-    expect(resolveAuthStep({ hasSession: true, currentLevel: "aal2", nextLevel: "aal2", mfaRequired: true })).toBe(
-      "authenticated",
-    );
+    expect(
+      resolveAuthStep({
+        hasSession: true,
+        currentLevel: "aal2",
+        nextLevel: "aal2",
+        mfaRequired: true,
+      }),
+    ).toBe("authenticated");
   });
 });
 
 describe("resolveAuthStep when MFA is optional", () => {
   it("lets a user without factor in", () => {
     expect(
-      resolveAuthStep({ hasSession: true, currentLevel: "aal1", nextLevel: "aal1", mfaRequired: false }),
+      resolveAuthStep({
+        hasSession: true,
+        currentLevel: "aal1",
+        nextLevel: "aal1",
+        mfaRequired: false,
+      }),
     ).toBe("authenticated");
   });
 
   it("still asks a user with a factor to verify it", () => {
     expect(
-      resolveAuthStep({ hasSession: true, currentLevel: "aal1", nextLevel: "aal2", mfaRequired: false }),
+      resolveAuthStep({
+        hasSession: true,
+        currentLevel: "aal1",
+        nextLevel: "aal2",
+        mfaRequired: false,
+      }),
     ).toBe("verify-mfa");
   });
 
   it("keeps unknown levels on the setup screen (fail closed)", () => {
     expect(
-      resolveAuthStep({ hasSession: true, currentLevel: null, nextLevel: null, mfaRequired: false }),
+      resolveAuthStep({
+        hasSession: true,
+        currentLevel: null,
+        nextLevel: null,
+        mfaRequired: false,
+      }),
     ).toBe("enroll-mfa");
   });
 });
