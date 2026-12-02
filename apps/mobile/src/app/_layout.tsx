@@ -29,6 +29,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={!loading && step === "authenticated"}>
         <Stack.Screen name="(app)/index" />
+        <Stack.Screen name="(app)/code" />
       </Stack.Protected>
     </Stack>
   );

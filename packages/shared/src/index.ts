@@ -11,3 +11,4 @@ export * from "./team/schemas";
 export * from "./planning/schemas";
 export * from "./planning/time";
 export * from "./planning/sessions";
+export * from "./auth/totp";

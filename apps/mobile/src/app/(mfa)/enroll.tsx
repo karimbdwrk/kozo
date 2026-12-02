@@ -6,12 +6,52 @@ import { Button } from "@/components/button";
 import { FormError, Screen } from "@/components/screen";
 import { TextField } from "@/components/text-field";
 import { useTotpCode } from "@/features/auth/use-totp-code";
+import { enrollKozoAuthenticator } from "@/features/authenticator/kozo-authenticator";
 import { t } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
 
 type Enrollment = { factorId: string; secret: string; uri: string };
 
+// Recommended: the Kozo app is the authenticator (nothing to install or type).
+// Fallback: another authenticator app, with the otpauth:// link or the key.
 export default function MfaEnrollScreen() {
+  const [mode, setMode] = useState<"kozo" | "other">("kozo");
+  return mode === "kozo" ? (
+    <KozoEnroll onUseOther={() => setMode("other")} />
+  ) : (
+    <OtherAppEnroll onBack={() => setMode("kozo")} />
+  );
+}
+
+function KozoEnroll({ onUseOther }: { onUseOther: () => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const activate = async () => {
+    setLoading(true);
+    setError(null);
+    const result = await enrollKozoAuthenticator();
+    setLoading(false);
+    // On success the session is aal2: the auth provider opens the app.
+    if (!result.ok) setError(result.error);
+  };
+
+  return (
+    <Screen title={t("auth.mfaEnroll.title")} description={t("auth.mfaEnroll.description")}>
+      <FormError error={error} />
+      <Text className="text-foreground text-base">{t("authenticator.enroll.explain")}</Text>
+      <Text className="text-muted-foreground text-sm">{t("authenticator.enroll.website")}</Text>
+      <Button
+        label={t("authenticator.enroll.activate")}
+        loading={loading}
+        onPress={() => void activate()}
+      />
+      <Button label={t("authenticator.enroll.useOther")} variant="ghost" onPress={onUseOther} />
+    </Screen>
+  );
+}
+
+function OtherAppEnroll({ onBack }: { onBack: () => void }) {
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -35,7 +75,7 @@ export default function MfaEnrollScreen() {
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: "totp",
       issuer: "Kozo",
-      friendlyName: "Kozo",
+      friendlyName: `Kozo ${new Date().toISOString()}`,
     });
     setStarting(false);
     if (error) {
@@ -102,6 +142,7 @@ export default function MfaEnrollScreen() {
           />
         </>
       )}
+      <Button label={t("authenticator.enroll.backToKozo")} variant="ghost" onPress={onBack} />
     </Screen>
   );
 }
