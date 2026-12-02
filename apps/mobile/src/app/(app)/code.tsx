@@ -20,7 +20,13 @@ export default function SignInCodeScreen() {
   }, []);
 
   const back = (
-    <Button label={t("authenticator.code.back")} variant="ghost" onPress={() => router.back()} />
+    <Button
+      label={t("authenticator.code.back")}
+      variant="ghost"
+      // The screen can be the first of the stack (opened directly, or after
+      // the auth state refreshed the navigator): go home instead.
+      onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+    />
   );
 
   if (state.status === "loading") {
