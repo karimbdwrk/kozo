@@ -52,11 +52,13 @@ function AuthenticatorCard() {
 
 // Placeholder home: schedule, attendance and news come with their modules.
 export default function HomeScreen() {
+  const router = useRouter();
   const { state, reload } = useMyCentres();
   const [signingOut, setSigningOut] = useState(false);
 
   return (
     <Screen title={t("home.title")}>
+      <Button label={t("home.schedule")} onPress={() => router.push("/schedule")} />
       {state.status === "loading" ? (
         <ActivityIndicator accessibilityLabel={t("common.loading")} />
       ) : state.status === "error" ? (

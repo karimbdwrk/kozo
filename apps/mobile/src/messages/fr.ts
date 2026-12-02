@@ -69,6 +69,22 @@ export const fr = {
   "authenticator.errors.storage":
     "Impossible d'enregistrer la clé sur ce téléphone. Utilisez une autre application d'authentification.",
 
+  "home.schedule": "Mon emploi du temps",
+
+  "schedule.title": "Mon emploi du temps",
+  "schedule.week": "Semaine du {start} au {end}",
+  "schedule.previous": "Semaine précédente",
+  "schedule.next": "Semaine suivante",
+  "schedule.thisWeek": "Revenir à cette semaine",
+  "schedule.today": "aujourd'hui",
+  "schedule.empty": "Aucun cours prévu cette semaine.",
+  "schedule.remote": "À distance",
+  "schedule.join": "Rejoindre la visio",
+  "schedule.cancelled": "Cours annulé",
+  "schedule.youTeach": "vous animez",
+  "schedule.trainer": "Avec {name}",
+  "schedule.back": "Retour",
+
   "home.title": "Mes centres",
   "home.empty": "Votre centre ne vous a pas encore donné accès. Contactez-le si besoin.",
 } as const;

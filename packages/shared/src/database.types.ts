@@ -963,6 +963,26 @@ export type Database = {
         }
         Returns: string
       }
+      my_sessions: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          campus_address: string
+          campus_name: string
+          cohort_name: string
+          ends_at: string
+          id: string
+          modality: Database["public"]["Enums"]["session_modality"]
+          module_name: string
+          my_role: string
+          organization_id: string
+          organization_name: string
+          room_name: string
+          starts_at: string
+          status: Database["public"]["Enums"]["session_status"]
+          trainer_name: string
+          visio_url: string
+        }[]
+      }
       update_member_name: {
         Args: {
           p_first_name: string
