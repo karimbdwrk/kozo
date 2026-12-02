@@ -28,6 +28,20 @@ async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }
               </Link>
             </li>
           ) : null}
+          {can(centre, "planning", "read") ? (
+            <>
+              <li>
+                <Link href={`/${orgSlug}/trainings`} className="hover:underline">
+                  {t("nav.trainings")}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${orgSlug}/cohorts`} className="hover:underline">
+                  {t("nav.cohorts")}
+                </Link>
+              </li>
+            </>
+          ) : null}
           {can(centre, "team", "read") ? (
             <li>
               <Link href={`/${orgSlug}/team`} className="hover:underline">
