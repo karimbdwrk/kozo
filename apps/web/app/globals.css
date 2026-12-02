@@ -128,3 +128,58 @@
     @apply font-sans;
   }
 }
+
+/* FullCalendar, aligned on the app theme. */
+.kozo-calendar {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--background);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-today-bg-color: color-mix(in oklab, var(--primary) 6%, transparent);
+  --fc-now-indicator-color: var(--destructive);
+  --fc-button-bg-color: var(--background);
+  --fc-button-text-color: var(--foreground);
+  --fc-button-border-color: var(--border);
+  --fc-button-hover-bg-color: var(--muted);
+  --fc-button-hover-border-color: var(--border);
+  --fc-button-active-bg-color: var(--primary);
+  --fc-button-active-border-color: var(--primary);
+  --fc-event-bg-color: var(--primary);
+  --fc-event-border-color: var(--primary);
+  font-size: 0.875rem;
+}
+.kozo-calendar .fc-button {
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  text-transform: none;
+}
+.kozo-calendar .fc-button-active {
+  color: var(--primary-foreground) !important;
+}
+.kozo-calendar .fc-toolbar-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.kozo-calendar .kozo-event {
+  cursor: pointer;
+}
+.kozo-calendar .kozo-event-onsite {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.kozo-calendar .kozo-event-remote {
+  background-color: oklch(0.55 0.15 250);
+  border-color: oklch(0.55 0.15 250);
+  color: white;
+}
+.kozo-calendar .kozo-event-cancelled {
+  background-color: var(--muted);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+.kozo-calendar .fc-daygrid-event .kozo-event-onsite,
+.kozo-calendar .fc-daygrid-event-harness .kozo-event {
+  white-space: normal;
+}

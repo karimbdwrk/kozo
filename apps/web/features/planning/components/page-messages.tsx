@@ -8,12 +8,18 @@ const NOTICES: Record<string, string> = {
   saved: "planning.notices.saved",
   moduleAdded: "planning.notices.moduleAdded",
   enrolled: "planning.notices.enrolled",
+  created: "planning.sessions.notices.created",
+  createdMany: "planning.sessions.notices.createdMany",
+  updated: "planning.sessions.notices.updated",
+  cancelled: "planning.sessions.notices.cancelled",
+  restored: "planning.sessions.notices.restored",
 };
 
 const ERRORS: Record<string, string> = {
   forbidden: "common.forbidden",
   nameTaken: "planning.errors.restoreNameTaken",
   generic: "common.genericError",
+  restoreConflict: "planning.sessions.errors.restoreConflict",
 };
 
 // Success / error banners driven by ?notice= and ?error= after a redirect.
