@@ -1,12 +1,16 @@
 import { Suspense } from "react";
 
-import { requireCentre } from "@/features/centres/queries";
+import { hasModule, requireCentre } from "@/features/centres/queries";
+import { TrainerDashboard } from "@/features/dashboard/trainer-dashboard";
 import { t } from "@/lib/i18n";
 
 async function Dashboard({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
   // Access is checked again here (layouts and pages render independently).
-  await requireCentre(orgSlug);
+  const centre = await requireCentre(orgSlug);
+  if (centre.roleKinds.has("trainer") && hasModule(centre, "planning")) {
+    return <TrainerDashboard centre={centre} />;
+  }
   return <p className="text-muted-foreground">{t("dashboard.empty")}</p>;
 }
 

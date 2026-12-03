@@ -102,9 +102,9 @@ export function SessionForm(props: SessionFormProps) {
   const errors = form.formState.errors;
   const fieldError = (name: keyof AnyValues) => errors[name]?.message ?? state.fieldErrors?.[name];
 
-  const [cohortId, modality, slot, repeat] = useWatch({
+  const [cohortId, modality, slot, repeat, roomId] = useWatch({
     control: form.control,
-    name: ["cohortId", "modality", "slot", "repeat"],
+    name: ["cohortId", "modality", "slot", "repeat", "roomId"],
   });
   const cohort = options.cohorts.find((c) => c.id === cohortId);
   const modules = cohort ? options.modules.filter((m) => m.trainingId === cohort.trainingId) : [];
@@ -114,6 +114,22 @@ export function SessionForm(props: SessionFormProps) {
     ...new Map(options.rooms.map((r) => [r.campusId, r.campusName])).entries(),
   ].sort(([a], [b]) =>
     a === cohort?.defaultCampusId ? -1 : b === cohort?.defaultCampusId ? 1 : 0,
+  );
+
+  // Trainers of the cours's campus (room, else the group's usual campus) first.
+  const campusId =
+    (modality === "remote" ? null : options.rooms.find((r) => r.id === roomId)?.campusId) ??
+    cohort?.defaultCampusId ??
+    null;
+  const campusName = options.rooms.find((r) => r.campusId === campusId)?.campusName;
+  const campusTrainers = campusId
+    ? options.trainers.filter((tr) => tr.campusIds.includes(campusId))
+    : [];
+  const otherTrainers = options.trainers.filter((tr) => !campusTrainers.includes(tr));
+  const trainerOption = (tr: SessionFormOptions["trainers"][number]) => (
+    <option key={tr.membershipId} value={tr.membershipId}>
+      {tr.label}
+    </option>
   );
 
   const range = (start: string, end: string) =>
@@ -171,15 +187,32 @@ export function SessionForm(props: SessionFormProps) {
         <SelectField
           id="trainerMembershipId"
           label={t("planning.sessions.fields.trainer")}
+          hint={
+            options.trainers.length === 0 ? t("planning.sessions.fields.noTrainerYet") : undefined
+          }
           error={fieldError("trainerMembershipId")}
           {...form.register("trainerMembershipId")}
         >
           <option value="">{t("planning.sessions.fields.noTrainer")}</option>
-          {options.trainers.map((tr) => (
-            <option key={tr.membershipId} value={tr.membershipId}>
-              {tr.label}
-            </option>
-          ))}
+          {campusTrainers.length > 0 ? (
+            <>
+              <optgroup
+                label={t("planning.sessions.fields.campusTrainers").replace(
+                  "{campus}",
+                  campusName ?? "",
+                )}
+              >
+                {campusTrainers.map(trainerOption)}
+              </optgroup>
+              {otherTrainers.length > 0 ? (
+                <optgroup label={t("planning.sessions.fields.otherTrainers")}>
+                  {otherTrainers.map(trainerOption)}
+                </optgroup>
+              ) : null}
+            </>
+          ) : (
+            options.trainers.map(trainerOption)
+          )}
         </SelectField>
       </div>
 

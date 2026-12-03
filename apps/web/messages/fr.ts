@@ -190,6 +190,21 @@ export const fr = {
   "campuses.errors.positionNotFound":
     "Adresse introuvable. Vérifiez-la, ou saisissez la position à la main.",
   "campuses.errors.notFound": "Ce campus n'existe pas ou a été archivé.",
+  "campuses.trainers.title": "Formateurs de ce campus",
+  "campuses.trainers.hint":
+    "Les formateurs qui interviennent sur ce campus. Ils sont proposés en premier quand on planifie un cours dans une de ses salles.",
+  "campuses.trainers.empty": "Aucun formateur rattaché à ce campus.",
+  "campuses.trainers.noTrainer":
+    "Aucun formateur dans l'équipe : invitez-en un avec le rôle Formateur (page Équipe).",
+  "campuses.trainers.fields.trainer": "Ajouter un formateur",
+  "campuses.trainers.fields.placeholder": "Choisir un formateur",
+  "campuses.trainers.actions.add": "Ajouter",
+  "campuses.trainers.actions.remove": "Retirer",
+  "campuses.trainers.notices.added": "Formateur rattaché au campus.",
+  "campuses.trainers.notices.removed": "Formateur retiré du campus.",
+  "campuses.trainers.errors.trainerRequired": "Choisissez un formateur.",
+  "campuses.trainers.errors.notTrainer":
+    "Seul un membre avec le rôle Formateur peut être rattaché.",
   "planning.list.archivedBadge": "(archivé)",
   "planning.actions.open": "Ouvrir",
   "planning.actions.view": "Voir",
@@ -315,6 +330,11 @@ export const fr = {
   "planning.sessions.fields.moduleHint": "Choisissez d'abord le groupe.",
   "planning.sessions.fields.noModule": "Sans module précis",
   "planning.sessions.fields.trainer": "Formateur",
+  "planning.sessions.fields.campusTrainers": "Formateurs de {campus}",
+  "planning.sessions.fields.otherTrainers": "Autres formateurs",
+  "planning.sessions.fields.noTrainerYet":
+    "Aucun formateur dans l'équipe : invitez-en un avec le rôle Formateur (page Équipe).",
+  "planning.sessions.fields.formerTrainer": "{name} (n'est plus formateur)",
   "planning.sessions.fields.noTrainer": "Pas encore de formateur",
   "planning.sessions.fields.date": "Date",
   "planning.sessions.fields.slot": "Créneau",
@@ -583,6 +603,20 @@ export const fr = {
   "attendance.errors.cancelled": "Ce cours est annulé.",
   "attendance.errors.notEnrolled": "Cet apprenant n'est pas inscrit dans ce groupe.",
   "planning.calendar.now": "Il est {time}",
+  "team.member.campuses": "Campus",
+  "team.member.noCampus": "Rattaché à aucun campus",
+  "team.member.campusesHint":
+    "Pour rattacher ce formateur à un campus, ouvrez la page du campus (menu Campus).",
+  "dashboard.trainer.campuses": "Mes campus",
+  "dashboard.trainer.noCampus":
+    "Vous n'êtes rattaché à aucun campus pour l'instant. Votre centre peut le faire depuis la page du campus.",
+  "dashboard.trainer.today": "Mes cours aujourd'hui, {date}",
+  "dashboard.trainer.noCoursToday": "Aucun cours aujourd'hui.",
+  "dashboard.trainer.laterThisWeek": "Plus tard cette semaine",
+  "dashboard.trainer.noCoursLater": "Aucun autre cours cette semaine.",
+  "dashboard.trainer.remote": "À distance",
+  "dashboard.trainer.cancelled": "annulé",
+  "dashboard.trainer.openAttendance": "Ouvrir l'émargement",
 } as const;
 
 export type MessageKey = keyof typeof fr;

@@ -108,3 +108,8 @@ export const emptyCampusForm: CampusFormValues = {
   latitude: "",
   longitude: "",
 };
+
+// Attach a trainer to a campus (campus_trainers).
+export const campusTrainerSchema = z.object({
+  membershipId: z.uuid("campuses.trainers.errors.trainerRequired"),
+});
