@@ -10,7 +10,7 @@ import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { AuthProvider, useAuth } from "@/features/auth/auth-provider";
 
 // Each screen group is reachable only at its step of the flow:
-// sign in -> TOTP setup or verification (mandatory) -> app.
+// sign in -> TOTP setup or verification (when required) -> app.
 function RootNavigator() {
   const { loading, step } = useAuth();
   return (
@@ -31,6 +31,8 @@ function RootNavigator() {
         <Stack.Screen name="(app)/index" />
         <Stack.Screen name="(app)/code" />
         <Stack.Screen name="(app)/schedule" />
+        <Stack.Screen name="(app)/scan" />
+        <Stack.Screen name="(app)/profile" />
       </Stack.Protected>
     </Stack>
   );

@@ -2,7 +2,7 @@ import { fr, type MessageKey } from "@/messages/fr";
 
 export type { MessageKey };
 
-function isMessageKey(value: string): value is MessageKey {
+export function isMessageKey(value: string): value is MessageKey {
   return Object.hasOwn(fr, value);
 }
 

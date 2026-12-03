@@ -70,6 +70,60 @@ export const fr = {
     "Impossible d'enregistrer la clé sur ce téléphone. Utilisez une autre application d'authentification.",
 
   "home.schedule": "Mon emploi du temps",
+  "home.scan": "Émarger",
+  "home.profile": "Mon profil",
+
+  "attendance.scan.title": "Émarger",
+  "attendance.scan.description":
+    "Scannez le QR code affiché par votre formateur, pendant les 15 premières minutes du cours.",
+  "attendance.scan.permission":
+    "Pour scanner le QR code, Kozo a besoin de l'appareil photo. Il ne sert qu'à lire le QR code : aucune photo n'est enregistrée.",
+  "attendance.scan.allow": "Autoriser l'appareil photo",
+  "attendance.scan.openSettings": "Ouvrir les réglages du téléphone",
+  "attendance.scan.fallback":
+    "Impossible de scanner ? Prévenez votre formateur : il peut vous marquer présent.",
+  "attendance.scan.cameraLabel": "Appareil photo : visez le QR code d'émargement",
+  "attendance.scan.aim": "Visez le QR code : la présence est envoyée toute seule.",
+  "attendance.scan.sending": "Envoi de votre présence…",
+  "attendance.scan.success": "Présence enregistrée",
+  "attendance.scan.already": "Vous êtes déjà marqué présent",
+  "attendance.scan.at": "Enregistrée à {time}.",
+  "attendance.scan.again": "Scanner à nouveau",
+  "attendance.scan.back": "Retour",
+  "attendance.errors.notKozo": "Ce QR code n'est pas un QR code d'émargement Kozo.",
+  "attendance.errors.invalid":
+    "Ce QR code d'émargement n'est pas valide. Scannez celui affiché par votre formateur.",
+  "attendance.errors.expired":
+    "Ce QR code a expiré : il change toutes les 15 secondes. Scannez celui affiché maintenant.",
+  "attendance.errors.notEnrolled": "Vous n'êtes pas inscrit à ce cours.",
+  "attendance.errors.windowClosed":
+    "L'émargement de ce cours n'est pas ouvert : il n'est possible que pendant les 15 premières minutes.",
+  "attendance.errors.cancelled": "Ce cours est annulé.",
+  "attendance.errors.network":
+    "Votre présence n'a pas pu être envoyée. Vérifiez la connexion et réessayez.",
+
+  "profile.title": "Mon profil",
+  "profile.name": "Nom",
+  "profile.noName": "Non renseigné",
+  "profile.email": "Adresse e-mail",
+  "profile.centres": "Mes centres et rôles",
+  "profile.editOnWeb": "Pour modifier votre nom, utilisez « Mon profil » sur le site web de Kozo.",
+  "profile.back": "Retour",
+
+  "roles.direction": "Direction",
+  "roles.pedagogique": "Responsable pédagogique",
+  "roles.admin_staff": "Administratif",
+  "roles.commercial": "Commercial",
+  "roles.comptabilite": "Comptabilité",
+  "roles.qualite": "Qualité",
+  "roles.referent_handicap": "Référent handicap",
+  "roles.formateur": "Formateur",
+  "roles.apprenant": "Apprenant",
+  "roles.entreprise_admin": "Entreprise — administrateur",
+  "roles.entreprise_rh": "Entreprise — ressources humaines",
+  "roles.entreprise_tuteur": "Entreprise — tuteur",
+  "roles.entreprise_comptabilite": "Entreprise — comptabilité",
+  "roles.financeur": "Financeur",
 
   "schedule.title": "Mon emploi du temps",
   "schedule.week": "Semaine du {start} au {end}",
