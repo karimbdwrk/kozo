@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/features/auth/components/form-error";
+import { listTrainerCampuses } from "@/features/campuses/trainer-queries";
 import { can, requireCentre, requirePermission } from "@/features/centres/queries";
 import {
   cancelInvitation,
@@ -66,6 +67,11 @@ async function Member({
   const [roles, scopes] = canUpdate
     ? await Promise.all([listAssignableRoles(centre.organization.id), listScopes(centre)])
     : [[], { companies: [], funders: [] }];
+  const campuses =
+    member.role_kind === "trainer"
+      ? await listTrainerCampuses(centre.organization.id, [member.id])
+      : null;
+  const canManageCampuses = can(centre, "campuses", "update");
   // The current role may be one the caller cannot hand out: then no form.
   const canChangeRole = canUpdate && roles.some((r) => r.id === member.role_id);
 
@@ -91,6 +97,32 @@ async function Member({
         <dd>{roleLabel({ name: member.role_name, system_key: member.role_system_key })}</dd>
         <dt className="text-muted-foreground">{t("team.columns.status")}</dt>
         <dd>{t(`team.status.${member.status}`)}</dd>
+        {campuses ? (
+          <>
+            <dt className="text-muted-foreground">{t("team.member.campuses")}</dt>
+            <dd>
+              {campuses.length === 0 ? (
+                <span className="text-muted-foreground">{t("team.member.noCampus")}</span>
+              ) : (
+                campuses.map((campus, index) => (
+                  <span key={campus.id}>
+                    {index > 0 ? ", " : ""}
+                    {canManageCampuses ? (
+                      <Link href={`/${orgSlug}/campuses/${campus.id}`} className="underline">
+                        {campus.name}
+                      </Link>
+                    ) : (
+                      campus.name
+                    )}
+                  </span>
+                ))
+              )}
+              {canManageCampuses ? (
+                <p className="text-muted-foreground mt-1">{t("team.member.campusesHint")}</p>
+              ) : null}
+            </dd>
+          </>
+        ) : null}
       </dl>
 
       {canChangeRole ? (

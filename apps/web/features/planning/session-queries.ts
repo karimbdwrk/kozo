@@ -46,14 +46,15 @@ export async function getPlanningSettings(organizationId: string): Promise<Plann
 export type SessionFormOptions = {
   cohorts: { id: string; name: string; trainingId: string; defaultCampusId: string | null }[];
   modules: { id: string; name: string; trainingId: string }[];
-  trainers: { membershipId: string; label: string }[];
+  // Only members with a trainer role, with the campuses where they teach.
+  trainers: { membershipId: string; label: string; campusIds: string[] }[];
   rooms: { id: string; name: string; campusId: string; campusName: string }[];
 };
 
 // Choices offered by the cours form: active rows only.
 export async function getSessionFormOptions(organizationId: string): Promise<SessionFormOptions> {
   const supabase = await createClient();
-  const [cohorts, modules, trainers, rooms] = await Promise.all([
+  const [cohorts, modules, trainers, rooms, campusTrainers] = await Promise.all([
     supabase
       .from("cohorts")
       .select("id, name, training_id, default_campus_id")
@@ -73,7 +74,7 @@ export async function getSessionFormOptions(organizationId: string): Promise<Ses
       .from("team_members")
       .select("id, first_name, last_name, email, role_kind")
       .eq("organization_id", organizationId)
-      .in("role_kind", ["trainer", "staff"])
+      .eq("role_kind", "trainer")
       .eq("status", "active")
       .limit(2000),
     supabase
@@ -83,6 +84,11 @@ export async function getSessionFormOptions(organizationId: string): Promise<Ses
       .is("archived_at", null)
       .order("name")
       .limit(2000),
+    supabase
+      .from("campus_trainers")
+      .select("campus_id, membership_id")
+      .eq("organization_id", organizationId)
+      .limit(5000),
   ]);
 
   return {
@@ -97,14 +103,16 @@ export async function getSessionFormOptions(organizationId: string): Promise<Ses
       name: m.name,
       trainingId: m.training_id,
     })),
-    // Trainers first, then staff members who also teach.
     trainers: (trainers.data ?? [])
       .filter((m): m is typeof m & { id: string } => m.id !== null)
-      .sort((a, b) => (a.role_kind === b.role_kind ? 0 : a.role_kind === "trainer" ? -1 : 1))
       .map((m) => ({
         membershipId: m.id,
         label: learnerLabel({ firstName: m.first_name, lastName: m.last_name, email: m.email }),
-      })),
+        campusIds: (campusTrainers.data ?? [])
+          .filter((link) => link.membership_id === m.id)
+          .map((link) => link.campus_id),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label, "fr")),
     rooms: (rooms.data ?? [])
       .filter((r) => r.campuses.archived_at === null)
       .map((r) => ({ id: r.id, name: r.name, campusId: r.campus_id, campusName: r.campuses.name }))

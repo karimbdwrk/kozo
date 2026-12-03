@@ -1,6 +1,11 @@
 "use server";
 
-import { campusAddressSchema, campusSchema, type CampusInput } from "@kozo/shared";
+import {
+  campusAddressSchema,
+  campusSchema,
+  campusTrainerSchema,
+  type CampusInput,
+} from "@kozo/shared";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -151,4 +156,65 @@ export async function suggestCampusPosition(orgSlug: string, input: unknown): Pr
     error: null,
     data: { latitude: String(position.latitude), longitude: String(position.longitude) },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Trainers of a campus
+// ---------------------------------------------------------------------------
+
+const campusPath = (orgSlug: string, campusId: string) => `/${orgSlug}/campuses/${campusId}`;
+
+export async function addCampusTrainer(
+  orgSlug: string,
+  campusId: string,
+  _prev: ActionState,
+  input: unknown,
+): Promise<ActionState> {
+  const centre = await authorize(orgSlug, "update");
+  if (!centre) return { error: "common.forbidden" };
+  if (!campusIdSchema.safeParse(campusId).success) return { error: "campuses.errors.notFound" };
+  const parsed = campusTrainerSchema.safeParse(input);
+  if (!parsed.success) return fromZodError(parsed.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("campus_trainers").insert({
+    organization_id: centre.organization.id,
+    campus_id: campusId,
+    membership_id: parsed.data.membershipId,
+  });
+  if (error) {
+    if (error.code === "23505") redirect(`${campusPath(orgSlug, campusId)}?notice=trainerAdded`);
+    if (error.code === "23514") {
+      return { error: null, fieldErrors: { membershipId: "campuses.trainers.errors.notTrainer" } };
+    }
+    return fromDatabaseError(error);
+  }
+  redirect(`${campusPath(orgSlug, campusId)}?notice=trainerAdded`);
+}
+
+export async function removeCampusTrainer(
+  orgSlug: string,
+  campusId: string,
+  linkId: string,
+): Promise<void> {
+  const centre = await authorize(orgSlug, "update");
+  if (
+    !centre ||
+    !campusIdSchema.safeParse(campusId).success ||
+    !z.uuid().safeParse(linkId).success
+  ) {
+    redirect(`/${orgSlug}/campuses?error=forbidden`);
+  }
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("campus_trainers")
+    .delete()
+    .eq("organization_id", centre.organization.id)
+    .eq("campus_id", campusId)
+    .eq("id", linkId);
+  if (error) {
+    console.error("campus trainer removal failed", { code: error.code });
+    redirect(`${campusPath(orgSlug, campusId)}?error=generic`);
+  }
+  redirect(`${campusPath(orgSlug, campusId)}?notice=trainerRemoved`);
 }

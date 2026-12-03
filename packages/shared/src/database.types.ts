@@ -167,6 +167,48 @@ export type Database = {
           },
         ]
       }
+      campus_trainers: {
+        Row: {
+          campus_id: string
+          created_at: string
+          id: string
+          membership_id: string
+          organization_id: string
+          updated_at: string
+        }
+        Insert: {
+          campus_id?: string
+          created_at?: string
+          id?: string
+          membership_id?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Update: {
+          campus_id?: string
+          created_at?: string
+          id?: string
+          membership_id?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campus_trainers_campus_id_organization_id_fkey"
+            columns: ["campus_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "campuses"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "campus_trainers_membership_id_organization_id_fkey"
+            columns: ["membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       campuses: {
         Row: {
           address_line1: string

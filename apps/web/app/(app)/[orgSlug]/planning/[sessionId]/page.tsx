@@ -34,7 +34,27 @@ async function SessionDetail({
 
   const canUpdate = can(centre, "planning", "update");
   const cancelled = session.status === "cancelled";
-  const options = canUpdate ? await getSessionFormOptions(centre.organization.id) : null;
+  const loaded = canUpdate ? await getSessionFormOptions(centre.organization.id) : null;
+  // A cours planned before "trainers only" may have a staff member: keep them
+  // selectable so saving other changes does not silently remove them.
+  const currentTrainer = session.formValues.trainerMembershipId;
+  const options =
+    loaded && currentTrainer && !loaded.trainers.some((tr) => tr.membershipId === currentTrainer)
+      ? {
+          ...loaded,
+          trainers: [
+            ...loaded.trainers,
+            {
+              membershipId: currentTrainer,
+              label: t("planning.sessions.fields.formerTrainer").replace(
+                "{name}",
+                session.trainerName ?? "",
+              ),
+              campusIds: [],
+            },
+          ],
+        }
+      : loaded;
 
   const facts: [string, string][] = [
     [t("planning.sessions.fields.cohort"), session.cohortName],
