@@ -52,16 +52,17 @@ export type Database = {
           session_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          membership_id?: string
-          method?: Database["public"]["Enums"]["attendance_method"]
-          organization_id?: string
+          membership_id: string
+          method: Database["public"]["Enums"]["attendance_method"]
+          organization_id: string
           reason?: string | null
           recorded_at?: string
           recorded_by_membership_id?: string | null
-          session_id?: string
+          session_id: string
           updated_at?: string
         }
         Update: {
@@ -76,7 +77,50 @@ export type Database = {
           session_id?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "attendance_records_membership_id_organization_id_fkey"
+            columns: ["membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "attendance_records_membership_id_organization_id_fkey"
+            columns: ["membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "attendance_records_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_records_recorded_by_membership_id_organization__fkey"
+            columns: ["recorded_by_membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "attendance_records_recorded_by_membership_id_organization__fkey"
+            columns: ["recorded_by_membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "attendance_records_session_id_organization_id_fkey"
+            columns: ["session_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
       }
       billing_accounts: {
         Row: {
@@ -982,8 +1026,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      assignable_role_ids: { Args: { p_org: string }; Returns: string[] }
       attendance_attest: {
-        Args: { p_membership_id: string; p_reason: string; p_session_id: string }
+        Args: {
+          p_membership_id: string
+          p_reason: string
+          p_session_id: string
+        }
         Returns: undefined
       }
       attendance_qr: {
@@ -1017,7 +1066,6 @@ export type Database = {
           trainer_name: string
         }[]
       }
-      assignable_role_ids: { Args: { p_org: string }; Returns: string[] }
       cancel_invitation: { Args: { p_membership_id: string }; Returns: string }
       change_member_role: {
         Args: {
