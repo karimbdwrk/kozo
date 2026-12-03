@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { can, requireCentre, requirePermission } from "@/features/centres/queries";
 import { PageMessages } from "@/features/planning/components/page-messages";
 import { PlanningCalendar } from "@/features/planning/components/planning-calendar";
-import { getSessionFormOptions } from "@/features/planning/session-queries";
+import { getPlanningSettings, getSessionFormOptions } from "@/features/planning/session-queries";
 import { t } from "@/lib/i18n";
 
 async function Planning({
@@ -23,7 +23,10 @@ async function Planning({
   const query = await searchParams;
   // After creating a cours, the calendar opens on its week.
   const initialDate = typeof query.date === "string" && isIsoDate(query.date) ? query.date : null;
-  const options = await getSessionFormOptions(centre.organization.id);
+  const [options, { timeZone }] = await Promise.all([
+    getSessionFormOptions(centre.organization.id),
+    getPlanningSettings(centre.organization.id),
+  ]);
   const canCreate = can(centre, "planning", "create");
 
   return (
@@ -45,6 +48,7 @@ async function Planning({
         options={options}
         initialDate={initialDate}
         canCreate={canCreate}
+        timeZone={timeZone}
       />
     </div>
   );

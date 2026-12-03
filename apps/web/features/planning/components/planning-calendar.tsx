@@ -6,8 +6,9 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { type DateClickArg } from "@fullcalendar/interaction";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
+import { utcToLocal } from "@kozo/shared";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { FormError } from "@/features/auth/components/form-error";
 import { t } from "@/lib/i18n";
@@ -27,6 +28,21 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const wallDate = (d: Date) =>
   `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 const wallTime = (d: Date) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+
+// Current local time of the centre, as a wall time for the "UTC" calendar.
+function centreNow(timeZone: string) {
+  return utcToLocal(new Date().toISOString(), timeZone);
+}
+
+// "Il est 23 h 47", refreshed every 15 seconds.
+function useCentreClock(timeZone: string) {
+  const [now, setNow] = useState(() => centreNow(timeZone));
+  useEffect(() => {
+    const timer = setInterval(() => setNow(centreNow(timeZone)), 15_000);
+    return () => clearInterval(timer);
+  }, [timeZone]);
+  return now;
+}
 
 function toEvent(session: CalendarSession): EventInput {
   const cancelled = session.status === "cancelled";
@@ -69,13 +85,21 @@ export function PlanningCalendar({
   options,
   initialDate,
   canCreate,
+  timeZone,
 }: {
   orgSlug: string;
   options: SessionFormOptions;
   initialDate: string | null;
   canCreate: boolean;
+  timeZone: string;
 }) {
   const router = useRouter();
+  const clock = useCentreClock(timeZone);
+  // Opens scrolled one hour before now, so the "now" line is in view.
+  const [scrollTime] = useState(() => {
+    const hour = Number(centreNow(timeZone).time.slice(0, 2));
+    return `${pad(Math.max(0, hour - 1))}:00:00`;
+  });
   const [filters, setFilters] = useState<Filters>({ cohortId: "", trainerId: "", roomId: "" });
   const [loadError, setLoadError] = useState(false);
 
@@ -162,6 +186,10 @@ export function PlanningCalendar({
         </label>
       </div>
 
+      <p className="text-sm font-medium" aria-live="off" suppressHydrationWarning>
+        {t("planning.calendar.now").replace("{time}", clock.time.replace(":", " h "))}
+      </p>
+
       {loadError ? <FormError error="planning.calendar.loadError" /> : null}
 
       <div className="kozo-calendar">
@@ -179,12 +207,17 @@ export function PlanningCalendar({
           // 24 hours in a scrolling area, so the page stays short.
           height={760}
           firstDay={1}
-          // Whole day (evening and night classes exist); opens scrolled to 8:00.
+          // Whole day (evening and night classes exist).
           slotMinTime="00:00:00"
           slotMaxTime="24:00:00"
-          scrollTime="08:00:00"
+          scrollTime={scrollTime}
           allDaySlot={false}
+          // The red "now" line, in the centre's time (not UTC, not the viewer's).
           nowIndicator
+          now={() => {
+            const { date, time } = centreNow(timeZone);
+            return `${date}T${time}:00`;
+          }}
           events={events}
           eventContent={EventContent}
           eventClick={(info) => {

@@ -582,6 +582,7 @@ export const fr = {
   "attendance.errors.notStarted": "Le cours n'a pas encore commencé.",
   "attendance.errors.cancelled": "Ce cours est annulé.",
   "attendance.errors.notEnrolled": "Cet apprenant n'est pas inscrit dans ce groupe.",
+  "planning.calendar.now": "Il est {time}",
 } as const;
 
 export type MessageKey = keyof typeof fr;
