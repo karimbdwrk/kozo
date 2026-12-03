@@ -176,10 +176,13 @@ export function PlanningCalendar({
             center: "title",
             right: "dayGridMonth,timeGridWeek,timeGridDay",
           }}
-          height="auto"
+          // 24 hours in a scrolling area, so the page stays short.
+          height={760}
           firstDay={1}
-          slotMinTime="07:00:00"
-          slotMaxTime="21:00:00"
+          // Whole day (evening and night classes exist); opens scrolled to 8:00.
+          slotMinTime="00:00:00"
+          slotMaxTime="24:00:00"
+          scrollTime="08:00:00"
           allDaySlot={false}
           nowIndicator
           events={events}
