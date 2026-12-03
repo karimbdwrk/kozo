@@ -102,7 +102,7 @@ export async function TrainerDashboard({ centre }: { centre: CentreContext }) {
                     key={s.id}
                     session={s}
                     timeZone={timeZone}
-                    attendanceHref={attendance ? `/${slug}/attendance/${s.id}` : null}
+                    attendanceHref={attendance ? `/${slug}/planning/${s.id}` : null}
                   />
                 ))}
               </ul>

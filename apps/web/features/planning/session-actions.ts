@@ -17,8 +17,10 @@ import { z } from "zod";
 
 import { fromZodError, type ActionState } from "@/features/auth/action-state";
 import { can, requireCentre, type CentreContext } from "@/features/centres/queries";
+import { myMembershipIds } from "@/features/dashboard/trainer-queries";
 import { createClient } from "@/lib/supabase/server";
 
+import { planningAccess } from "./access";
 import { getPlanningSettings, listSessionsInRange, type CalendarSession } from "./session-queries";
 
 // Mutations on cours (table `sessions`). Each action: authorize (centre,
@@ -284,13 +286,17 @@ export async function fetchCalendarSessions(
   orgSlug: string,
   raw: unknown,
 ): Promise<{ sessions: CalendarSession[] } | { error: string }> {
-  const centre = await authorize(orgSlug, "read", []);
-  if (!centre) return { error: "common.forbidden" };
+  const centre = await requireCentre(orgSlug);
+  const access = planningAccess(centre);
+  if (!access) return { error: "common.forbidden" };
   const parsed = rangeSchema.safeParse(raw);
   if (!parsed.success) return { error: "common.genericError" };
 
   const { timeZone } = await getPlanningSettings(centre.organization.id);
-  const { from, to, ...filters } = parsed.data;
+  const { from, to, ...requested } = parsed.data;
+  // A trainer only gets the cours they teach, whatever the request says.
+  const filters =
+    access === "team" ? requested : { trainerIds: await myMembershipIds(centre.organization.id) };
   const sessions = await listSessionsInRange(
     centre.organization.id,
     localToUtcIso(from, "00:00", timeZone),

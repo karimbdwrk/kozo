@@ -154,7 +154,13 @@ async function trainerNames(organizationId: string, ids: string[]): Promise<Map<
   );
 }
 
-export type SessionFilters = { cohortId?: string; trainerId?: string; roomId?: string };
+export type SessionFilters = {
+  cohortId?: string;
+  trainerId?: string;
+  roomId?: string;
+  // Trainer view: only the cours taught by these memberships (the user's own).
+  trainerIds?: string[];
+};
 
 // Cours overlapping [fromIso, toIso). Read AS THE USER (RLS).
 export async function listSessionsInRange(
@@ -174,6 +180,7 @@ export async function listSessionsInRange(
   if (filters.cohortId) query = query.eq("cohort_id", filters.cohortId);
   if (filters.trainerId) query = query.eq("trainer_membership_id", filters.trainerId);
   if (filters.roomId) query = query.eq("room_id", filters.roomId);
+  if (filters.trainerIds) query = query.in("trainer_membership_id", filters.trainerIds);
   const { data, error } = await query.order("starts_at").limit(2000);
   if (error) return null;
 
@@ -200,6 +207,7 @@ export async function listSessionsInRange(
 
 export type SessionDetail = {
   id: string;
+  trainerMembershipId: string | null;
   status: Enums<"session_status">;
   seriesId: string | null;
   cohortName: string;
@@ -236,6 +244,7 @@ export async function getSession(
 
   return {
     id: s.id,
+    trainerMembershipId: s.trainer_membership_id,
     status: s.status,
     seriesId: s.series_id,
     cohortName: s.cohorts.name,
