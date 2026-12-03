@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
-import { canRunAttendance } from "@/features/attendance/access";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { can, hasModule, requireCentre } from "@/features/centres/queries";
+import { planningAccess } from "@/features/planning/access";
 import { t } from "@/lib/i18n";
 
 async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }) {
@@ -11,6 +11,7 @@ async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }
   const centre = await requireCentre(orgSlug);
   // Navigation is filtered for convenience only: every page checks access again.
   const isStaff = centre.roleKinds.has("staff");
+  const access = planningAccess(centre);
 
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -29,13 +30,15 @@ async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }
               </Link>
             </li>
           ) : null}
-          {can(centre, "planning", "read") ? (
+          {access ? (
+            <li>
+              <Link href={`/${orgSlug}/planning`} className="hover:underline">
+                {access === "team" ? t("nav.planning") : t("nav.myPlanning")}
+              </Link>
+            </li>
+          ) : null}
+          {access === "team" ? (
             <>
-              <li>
-                <Link href={`/${orgSlug}/planning`} className="hover:underline">
-                  {t("nav.planning")}
-                </Link>
-              </li>
               <li>
                 <Link href={`/${orgSlug}/trainings`} className="hover:underline">
                   {t("nav.trainings")}
@@ -47,13 +50,6 @@ async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }
                 </Link>
               </li>
             </>
-          ) : null}
-          {canRunAttendance(centre) ? (
-            <li>
-              <Link href={`/${orgSlug}/attendance`} className="hover:underline">
-                {t("nav.attendance")}
-              </Link>
-            </li>
           ) : null}
           {can(centre, "settings", "update") && hasModule(centre, "planning") ? (
             <li>

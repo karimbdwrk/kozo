@@ -12,6 +12,7 @@ export const fr = {
   "nav.label": "Navigation du centre",
   "nav.dashboard": "Tableau de bord",
   "nav.campuses": "Campus",
+  "nav.myPlanning": "Mon planning",
   "nav.planning": "Planning",
   "nav.trainings": "Formations",
   "nav.cohorts": "Groupes",
@@ -561,16 +562,6 @@ export const fr = {
   "account.centres.empty": "Vous n'êtes membre d'aucun centre pour l'instant.",
   "account.centres.unavailable": "Centre (accès non actif)",
   "account.centres.open": "Ouvrir",
-  "nav.attendance": "Émargement",
-  "attendance.openFromSession": "Ouvrir l'émargement",
-  "attendance.today.title": "Émargement",
-  "attendance.today.hint":
-    "Les cours d'aujourd'hui dont vous gérez l'émargement. Ouvrez un cours pour afficher son QR code.",
-  "attendance.today.empty": "Aucun cours aujourd'hui.",
-  "attendance.today.cancelled": "annulé",
-  "attendance.board.back": "← Cours du jour",
-  "attendance.board.when": "{date}, {start} – {end} · {cohort}",
-  "attendance.board.cancelled": "Ce cours est annulé : pas d'émargement.",
   "attendance.board.qrTitle": "QR code",
   "attendance.board.qrAlt": "QR code d'émargement, il change toutes les 15 secondes",
   "attendance.board.qrHint":
@@ -617,6 +608,10 @@ export const fr = {
   "dashboard.trainer.remote": "À distance",
   "dashboard.trainer.cancelled": "annulé",
   "dashboard.trainer.openAttendance": "Ouvrir l'émargement",
+  "planning.calendar.trainerTitle": "Mon planning",
+  "planning.calendar.trainerHint":
+    "Les cours que vous animez. Cliquez sur un cours pour voir la liste du groupe et afficher le QR code d'émargement.",
+  "attendance.board.title": "Émargement",
 } as const;
 
 export type MessageKey = keyof typeof fr;

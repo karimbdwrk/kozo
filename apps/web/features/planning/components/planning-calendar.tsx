@@ -8,7 +8,7 @@ import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import { utcToLocal } from "@kozo/shared";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FormError } from "@/features/auth/components/form-error";
 import { t } from "@/lib/i18n";
@@ -42,6 +42,16 @@ function useCentreClock(timeZone: string) {
     return () => clearInterval(timer);
   }, [timeZone]);
   return now;
+}
+
+// Its own component: the ticking clock does not re-render (and refetch) the calendar.
+function CentreClock({ timeZone }: { timeZone: string }) {
+  const clock = useCentreClock(timeZone);
+  return (
+    <p className="text-sm font-medium" aria-live="off" suppressHydrationWarning>
+      {t("planning.calendar.now").replace("{time}", clock.time.replace(":", " h "))}
+    </p>
+  );
 }
 
 function toEvent(session: CalendarSession): EventInput {
@@ -80,21 +90,79 @@ function EventContent({ event, timeText, view }: EventContentArg) {
   );
 }
 
+function CalendarFilters({
+  filters,
+  setFilter,
+  options,
+}: {
+  filters: Filters;
+  setFilter: (key: keyof Filters) => (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  options: SessionFormOptions;
+}) {
+  return (
+    <div
+      className="flex flex-wrap items-end gap-3"
+      role="group"
+      aria-label={t("planning.calendar.filters")}
+    >
+      <label className="grid gap-1 text-sm">
+        <span className="font-medium">{t("planning.calendar.filterCohort")}</span>
+        <select className={FILTER_CLASS} value={filters.cohortId} onChange={setFilter("cohortId")}>
+          <option value="">{t("planning.calendar.all")}</option>
+          {options.cohorts.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="grid gap-1 text-sm">
+        <span className="font-medium">{t("planning.calendar.filterTrainer")}</span>
+        <select
+          className={FILTER_CLASS}
+          value={filters.trainerId}
+          onChange={setFilter("trainerId")}
+        >
+          <option value="">{t("planning.calendar.all")}</option>
+          {options.trainers.map((tr) => (
+            <option key={tr.membershipId} value={tr.membershipId}>
+              {tr.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="grid gap-1 text-sm">
+        <span className="font-medium">{t("planning.calendar.filterRoom")}</span>
+        <select className={FILTER_CLASS} value={filters.roomId} onChange={setFilter("roomId")}>
+          <option value="">{t("planning.calendar.all")}</option>
+          {options.rooms.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.campusName} — {r.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
 export function PlanningCalendar({
   orgSlug,
   options,
   initialDate,
   canCreate,
   timeZone,
+  showFilters,
 }: {
   orgSlug: string;
   options: SessionFormOptions;
   initialDate: string | null;
   canCreate: boolean;
   timeZone: string;
+  // Off for a trainer: they only see their own cours.
+  showFilters: boolean;
 }) {
   const router = useRouter();
-  const clock = useCentreClock(timeZone);
   // Opens scrolled one hour before now, so the "now" line is in view.
   const [scrollTime] = useState(() => {
     const hour = Number(centreNow(timeZone).time.slice(0, 2));
@@ -103,32 +171,30 @@ export function PlanningCalendar({
   const [filters, setFilters] = useState<Filters>({ cohortId: "", trainerId: "", roomId: "" });
   const [loadError, setLoadError] = useState(false);
 
-  // A new function when the filters change: FullCalendar refetches.
-  const events = useCallback(
-    (
-      info: EventSourceFuncArg,
-      success: (events: EventInput[]) => void,
-      failure: (e: Error) => void,
-    ) => {
-      fetchCalendarSessions(orgSlug, {
-        from: wallDate(info.start),
-        to: wallDate(info.end),
-        ...(filters.cohortId ? { cohortId: filters.cohortId } : {}),
-        ...(filters.trainerId ? { trainerId: filters.trainerId } : {}),
-        ...(filters.roomId ? { roomId: filters.roomId } : {}),
+  // A new function when the filters change (React Compiler memoizes it on
+  // its inputs): FullCalendar refetches.
+  const events = (
+    info: EventSourceFuncArg,
+    success: (events: EventInput[]) => void,
+    failure: (e: Error) => void,
+  ) => {
+    fetchCalendarSessions(orgSlug, {
+      from: wallDate(info.start),
+      to: wallDate(info.end),
+      ...(filters.cohortId ? { cohortId: filters.cohortId } : {}),
+      ...(filters.trainerId ? { trainerId: filters.trainerId } : {}),
+      ...(filters.roomId ? { roomId: filters.roomId } : {}),
+    })
+      .then((result) => {
+        if ("error" in result) throw new Error(result.error);
+        setLoadError(false);
+        success(result.sessions.map(toEvent));
       })
-        .then((result) => {
-          if ("error" in result) throw new Error(result.error);
-          setLoadError(false);
-          success(result.sessions.map(toEvent));
-        })
-        .catch((error: unknown) => {
-          setLoadError(true);
-          failure(error instanceof Error ? error : new Error("load failed"));
-        });
-    },
-    [orgSlug, filters],
-  );
+      .catch((error: unknown) => {
+        setLoadError(true);
+        failure(error instanceof Error ? error : new Error("load failed"));
+      });
+  };
 
   const newSessionUrl = (params: Record<string, string>) =>
     `/${orgSlug}/planning/new?${new URLSearchParams(params).toString()}`;
@@ -138,57 +204,11 @@ export function PlanningCalendar({
 
   return (
     <div className="grid gap-4">
-      <div
-        className="flex flex-wrap items-end gap-3"
-        role="group"
-        aria-label={t("planning.calendar.filters")}
-      >
-        <label className="grid gap-1 text-sm">
-          <span className="font-medium">{t("planning.calendar.filterCohort")}</span>
-          <select
-            className={FILTER_CLASS}
-            value={filters.cohortId}
-            onChange={setFilter("cohortId")}
-          >
-            <option value="">{t("planning.calendar.all")}</option>
-            {options.cohorts.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm">
-          <span className="font-medium">{t("planning.calendar.filterTrainer")}</span>
-          <select
-            className={FILTER_CLASS}
-            value={filters.trainerId}
-            onChange={setFilter("trainerId")}
-          >
-            <option value="">{t("planning.calendar.all")}</option>
-            {options.trainers.map((tr) => (
-              <option key={tr.membershipId} value={tr.membershipId}>
-                {tr.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm">
-          <span className="font-medium">{t("planning.calendar.filterRoom")}</span>
-          <select className={FILTER_CLASS} value={filters.roomId} onChange={setFilter("roomId")}>
-            <option value="">{t("planning.calendar.all")}</option>
-            {options.rooms.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.campusName} — {r.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      {showFilters ? (
+        <CalendarFilters filters={filters} setFilter={setFilter} options={options} />
+      ) : null}
 
-      <p className="text-sm font-medium" aria-live="off" suppressHydrationWarning>
-        {t("planning.calendar.now").replace("{time}", clock.time.replace(":", " h "))}
-      </p>
+      <CentreClock timeZone={timeZone} />
 
       {loadError ? <FormError error="planning.calendar.loadError" /> : null}
 

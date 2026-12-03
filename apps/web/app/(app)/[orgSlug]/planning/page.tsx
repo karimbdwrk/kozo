@@ -1,9 +1,11 @@
 import { isIsoDate } from "@kozo/shared";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { can, requireCentre, requirePermission } from "@/features/centres/queries";
+import { can, requireCentre } from "@/features/centres/queries";
+import { planningAccess } from "@/features/planning/access";
 import { PageMessages } from "@/features/planning/components/page-messages";
 import { PlanningCalendar } from "@/features/planning/components/planning-calendar";
 import { getPlanningSettings, getSessionFormOptions } from "@/features/planning/session-queries";
@@ -18,7 +20,9 @@ async function Planning({
 }) {
   const { orgSlug } = await params;
   const centre = await requireCentre(orgSlug);
-  requirePermission(centre, "planning", "read");
+  const access = planningAccess(centre);
+  if (!access) notFound();
+  const team = access === "team";
 
   const query = await searchParams;
   // After creating a cours, the calendar opens on its week.
@@ -27,21 +31,23 @@ async function Planning({
     getSessionFormOptions(centre.organization.id),
     getPlanningSettings(centre.organization.id),
   ]);
-  const canCreate = can(centre, "planning", "create");
+  const canCreate = team && can(centre, "planning", "create");
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{t("planning.calendar.title")}</h1>
+        <h1 className="text-2xl font-semibold">
+          {team ? t("planning.calendar.title") : t("planning.calendar.trainerTitle")}
+        </h1>
         {canCreate ? (
           <Link href={`/${orgSlug}/planning/new`} className={buttonVariants()}>
             {t("planning.sessions.actions.add")}
           </Link>
         ) : null}
       </div>
-      {canCreate ? (
-        <p className="text-muted-foreground text-sm">{t("planning.calendar.hint")}</p>
-      ) : null}
+      <p className="text-muted-foreground text-sm">
+        {canCreate ? t("planning.calendar.hint") : t("planning.calendar.trainerHint")}
+      </p>
       <PageMessages searchParams={query} />
       <PlanningCalendar
         orgSlug={orgSlug}
@@ -49,6 +55,7 @@ async function Planning({
         initialDate={initialDate}
         canCreate={canCreate}
         timeZone={timeZone}
+        showFilters={team}
       />
     </div>
   );

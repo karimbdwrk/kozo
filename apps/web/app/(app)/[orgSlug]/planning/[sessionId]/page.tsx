@@ -3,9 +3,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { canRunAttendance } from "@/features/attendance/access";
-import { can, requireCentre, requirePermission } from "@/features/centres/queries";
+import { attestAttendance, fetchAttendanceBoard } from "@/features/attendance/actions";
+import { AttendanceBoard } from "@/features/attendance/components/attendance-board";
+import { getAttendanceBoard } from "@/features/attendance/queries";
+import { FormError } from "@/features/auth/components/form-error";
+import { can, requireCentre } from "@/features/centres/queries";
+import { myMembershipIds } from "@/features/dashboard/trainer-queries";
+import { planningAccess } from "@/features/planning/access";
 import { formatDay, PageMessages } from "@/features/planning/components/page-messages";
 import { SessionForm } from "@/features/planning/components/session-form";
 import { setSessionCancelled, updateSession } from "@/features/planning/session-actions";
@@ -25,14 +31,20 @@ async function SessionDetail({
 }) {
   const { orgSlug, sessionId } = await params;
   const centre = await requireCentre(orgSlug);
-  requirePermission(centre, "planning", "read");
+  const access = planningAccess(centre);
+  if (!access) notFound();
 
   if (!z.uuid().safeParse(sessionId).success) notFound();
   const settings = await getPlanningSettings(centre.organization.id);
   const session = await getSession(centre.organization.id, sessionId, settings.timeZone);
   if (!session) notFound();
+  // A trainer opens only the cours they teach.
+  if (access === "trainer") {
+    const mine = await myMembershipIds(centre.organization.id);
+    if (!session.trainerMembershipId || !mine.includes(session.trainerMembershipId)) notFound();
+  }
 
-  const canUpdate = can(centre, "planning", "update");
+  const canUpdate = access === "team" && can(centre, "planning", "update");
   const cancelled = session.status === "cancelled";
   const loaded = canUpdate ? await getSessionFormOptions(centre.organization.id) : null;
   // A cours planned before "trainers only" may have a staff member: keep them
@@ -55,6 +67,10 @@ async function SessionDetail({
           ],
         }
       : loaded;
+
+  // Group list + QR code, on the cours itself (undefined = not shown).
+  const attendanceBoard =
+    canRunAttendance(centre) && !cancelled ? await getAttendanceBoard(session.id) : undefined;
 
   const facts: [string, string][] = [
     [t("planning.sessions.fields.cohort"), session.cohortName],
@@ -122,15 +138,22 @@ async function SessionDetail({
         ) : null}
       </dl>
 
-      {canRunAttendance(centre) && !cancelled ? (
-        <div>
-          <Link
-            href={`/${orgSlug}/attendance/${session.id}`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {t("attendance.openFromSession")}
-          </Link>
-        </div>
+      {attendanceBoard !== undefined ? (
+        <section className="grid gap-4" aria-labelledby="attendance-title">
+          <h2 id="attendance-title" className="text-xl font-semibold">
+            {t("attendance.board.title")}
+          </h2>
+          {attendanceBoard ? (
+            <AttendanceBoard
+              initialBoard={attendanceBoard}
+              timeZone={settings.timeZone}
+              load={fetchAttendanceBoard.bind(null, orgSlug, session.id)}
+              attest={attestAttendance.bind(null, orgSlug, session.id)}
+            />
+          ) : (
+            <FormError error="common.genericError" />
+          )}
+        </section>
       ) : null}
 
       {canUpdate ? (
