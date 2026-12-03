@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { canRunAttendance } from "@/features/attendance/access";
 import { can, requireCentre, requirePermission } from "@/features/centres/queries";
 import { formatDay, PageMessages } from "@/features/planning/components/page-messages";
 import { SessionForm } from "@/features/planning/components/session-form";
@@ -100,6 +101,17 @@ async function SessionDetail({
           </div>
         ) : null}
       </dl>
+
+      {canRunAttendance(centre) && !cancelled ? (
+        <div>
+          <Link
+            href={`/${orgSlug}/attendance/${session.id}`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t("attendance.openFromSession")}
+          </Link>
+        </div>
+      ) : null}
 
       {canUpdate ? (
         <form action={setSessionCancelled.bind(null, orgSlug, session.id, !cancelled)}>

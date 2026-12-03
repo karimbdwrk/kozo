@@ -13,3 +13,4 @@ export * from "./planning/time";
 export * from "./planning/sessions";
 export * from "./auth/totp";
 export * from "./planning/schedule";
+export * from "./attendance/schemas";

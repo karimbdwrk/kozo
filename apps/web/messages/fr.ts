@@ -541,6 +541,48 @@ export const fr = {
   "account.centres.empty": "Vous n'êtes membre d'aucun centre pour l'instant.",
   "account.centres.unavailable": "Centre (accès non actif)",
   "account.centres.open": "Ouvrir",
+  "nav.attendance": "Émargement",
+  "attendance.openFromSession": "Ouvrir l'émargement",
+  "attendance.today.title": "Émargement",
+  "attendance.today.hint":
+    "Les cours d'aujourd'hui dont vous gérez l'émargement. Ouvrez un cours pour afficher son QR code.",
+  "attendance.today.empty": "Aucun cours aujourd'hui.",
+  "attendance.today.cancelled": "annulé",
+  "attendance.board.back": "← Cours du jour",
+  "attendance.board.when": "{date}, {start} – {end} · {cohort}",
+  "attendance.board.cancelled": "Ce cours est annulé : pas d'émargement.",
+  "attendance.board.qrTitle": "QR code",
+  "attendance.board.qrAlt": "QR code d'émargement, il change toutes les 15 secondes",
+  "attendance.board.qrHint":
+    "Les apprenants scannent ce QR code avec l'app Kozo. Il change toutes les 15 secondes : une photo ne sert à rien.",
+  "attendance.board.closesAt": "Émargement possible jusqu'à {time}.",
+  "attendance.board.notOpen":
+    "L'émargement ouvrira à {time}, au début du cours. Laissez cette page ouverte : le QR code apparaîtra tout seul.",
+  "attendance.board.closed":
+    "L'émargement est fermé depuis {time} (15 premières minutes du cours). Vous pouvez encore marquer un apprenant présent.",
+  "attendance.board.refreshFailed":
+    "La mise à jour a échoué. Vérifiez la connexion : la page réessaie toute seule.",
+  "attendance.board.learnersTitle": "Apprenants présents : {present} sur {total}",
+  "attendance.board.noLearner": "Aucun apprenant inscrit dans ce groupe.",
+  "attendance.board.unnamed": "Apprenant sans nom",
+  "attendance.board.presentAt": "Présent à {time} · {method}",
+  "attendance.board.notYet": "Pas encore émargé",
+  "attendance.method.qr": "QR code",
+  "attendance.method.qr_geo": "QR code et position",
+  "attendance.method.email_link": "lien par e-mail",
+  "attendance.method.trainer_attested": "marqué par le formateur",
+  "attendance.attest.open": "Marquer présent",
+  "attendance.attest.reasonLabel": "Pourquoi marquer {name} présent sans scan ?",
+  "attendance.attest.reasonHint":
+    "Par exemple : téléphone déchargé. Ce motif est conservé avec la présence.",
+  "attendance.attest.submit": "Confirmer la présence",
+  "attendance.attest.cancel": "Annuler",
+  "attendance.errors.reasonRequired": "Indiquez un motif (3 caractères minimum).",
+  "attendance.errors.reasonTooLong": "Le motif ne doit pas dépasser 500 caractères.",
+  "attendance.errors.notStarted": "Le cours n'a pas encore commencé.",
+  "attendance.errors.cancelled": "Ce cours est annulé.",
+  "attendance.errors.notEnrolled": "Cet apprenant n'est pas inscrit dans ce groupe.",
+  "planning.calendar.now": "Il est {time}",
 } as const;
 
 export type MessageKey = keyof typeof fr;

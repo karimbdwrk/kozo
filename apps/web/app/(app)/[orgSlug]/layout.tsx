@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
+import { canRunAttendance } from "@/features/attendance/access";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { can, hasModule, requireCentre } from "@/features/centres/queries";
 import { t } from "@/lib/i18n";
@@ -46,6 +47,13 @@ async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }
                 </Link>
               </li>
             </>
+          ) : null}
+          {canRunAttendance(centre) ? (
+            <li>
+              <Link href={`/${orgSlug}/attendance`} className="hover:underline">
+                {t("nav.attendance")}
+              </Link>
+            </li>
           ) : null}
           {can(centre, "settings", "update") && hasModule(centre, "planning") ? (
             <li>
