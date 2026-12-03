@@ -176,12 +176,13 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          campus_id?: string
+          campus_id: string
           created_at?: string
           id?: string
-          membership_id?: string
-          organization_id?: string
+          membership_id: string
+          organization_id: string
           updated_at?: string
         }
         Update: {
@@ -206,6 +207,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "memberships"
             referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "campus_trainers_membership_id_organization_id_fkey"
+            columns: ["membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "campus_trainers_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
           },
         ]
       }
