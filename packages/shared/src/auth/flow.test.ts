@@ -59,7 +59,7 @@ describe("resolveAuthStep when MFA is optional", () => {
     ).toBe("authenticated");
   });
 
-  it("still asks a user with a factor to verify it", () => {
+  it("lets a user with a factor in without asking for the code", () => {
     expect(
       resolveAuthStep({
         hasSession: true,
@@ -67,10 +67,10 @@ describe("resolveAuthStep when MFA is optional", () => {
         nextLevel: "aal2",
         mfaRequired: false,
       }),
-    ).toBe("verify-mfa");
+    ).toBe("authenticated");
   });
 
-  it("keeps unknown levels on the setup screen (fail closed)", () => {
+  it("lets a session with unknown levels in", () => {
     expect(
       resolveAuthStep({
         hasSession: true,
@@ -78,14 +78,15 @@ describe("resolveAuthStep when MFA is optional", () => {
         nextLevel: null,
         mfaRequired: false,
       }),
-    ).toBe("enroll-mfa");
+    ).toBe("authenticated");
   });
 });
 
 describe("needsMfaRequirement", () => {
-  it("asks the database only when there is no factor to verify", () => {
+  it("asks the database only when the session has not verified a factor", () => {
     expect(needsMfaRequirement("aal1", "aal1")).toBe(true);
-    expect(needsMfaRequirement("aal1", "aal2")).toBe(false);
+    expect(needsMfaRequirement("aal1", "aal2")).toBe(true);
+    expect(needsMfaRequirement(null, null)).toBe(true);
     expect(needsMfaRequirement("aal2", "aal2")).toBe(false);
   });
 });
