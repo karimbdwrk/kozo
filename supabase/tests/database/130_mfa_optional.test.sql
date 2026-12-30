@@ -1,9 +1,9 @@
 -- Two-factor switch (private.platform_settings.require_mfa):
---   off: a user without factor gets in at aal1, but a user WITH a verified
---        factor must still verify it; isolation between centres is unchanged;
---   on : aal1 gets nothing.
+--   off: everyone gets in at aal1, with or without a verified factor
+--        (20261229090000); isolation between centres is unchanged;
+--   on : aal1 gets nothing, with or without a factor.
 begin;
-select plan(10);
+select plan(13);
 
 select tests.seed_two_centres();
 
@@ -26,11 +26,16 @@ select throws_ok(
   '42501', null, 'off: cannot write into another centre');
 
 select tests.authenticate_as('staff_a', 'aal1');
-select is((select count(*) from public.organizations), 0::bigint,
-  'off: a user with a verified factor must still verify it');
+select is((select count(*) from public.organizations), 1::bigint,
+  'off: a user with a verified factor sees their centre without typing the code');
+select is((select count(*) from public.organizations where id = tests.org_id('centre-b')), 0::bigint,
+  'off: that user still sees nothing from another centre');
+select throws_ok(
+  $$ insert into public.companies (organization_id, name) values (tests.org_id('centre-b'), 'x') $$,
+  '42501', null, 'off: that user cannot write into another centre');
 select tests.authenticate_as('staff_a', 'aal2');
 select is((select count(*) from public.organizations), 1::bigint,
-  'off: once verified, that user sees their centre');
+  'off: a verified session works too');
 
 select tests.authenticate_as_anon();
 select throws_ok($$ select public.mfa_required() $$, '42501', null,
@@ -44,6 +49,9 @@ select tests.authenticate_as('owner_a', 'aal1');
 select is(public.mfa_required(), true, 'on: the apps are told MFA is required');
 select is((select count(*) from public.organizations), 0::bigint,
   'on: a user without factor gets nothing at aal1');
+select tests.authenticate_as('staff_a', 'aal1');
+select is((select count(*) from public.organizations), 0::bigint,
+  'on: a user with a factor gets nothing until they verify it');
 
 select * from finish();
 rollback;
