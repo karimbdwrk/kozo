@@ -467,7 +467,6 @@ export const fr = {
   "team.list.sortedAsc": "(tri croissant)",
   "team.list.sortedDesc": "(tri décroissant)",
   "team.columns.name": "Nom",
-  "team.columns.email": "Adresse e-mail",
   "team.columns.role": "Rôle",
   "team.columns.status": "Statut",
   "team.columns.actions": "Actions",

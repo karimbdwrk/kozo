@@ -1,14 +1,13 @@
-import { MEMBERSHIP_STATUSES, TEAM_PAGE_SIZE, teamQuerySchema, type TeamQuery } from "@kozo/shared";
+import { TEAM_PAGE_SIZE, teamQuerySchema, type TeamQuery } from "@kozo/shared";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import { FormError } from "@/features/auth/components/form-error";
 import { can, requireCentre, requirePermission } from "@/features/centres/queries";
 import { cancelInvitation } from "@/features/team/actions";
-import { SelectField } from "@/features/team/components/role-fields";
+import { TeamFilters } from "@/features/team/components/team-filters";
 import { TeamTable, type SortLinks, type TeamRow } from "@/features/team/components/team-table";
 import { listTeamMembers } from "@/features/team/queries";
 import { isMessageKey, t } from "@/lib/i18n";
@@ -85,7 +84,24 @@ async function TeamList({
   const pageCount = Math.max(1, Math.ceil(total / TEAM_PAGE_SIZE));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
+      {/* The main action sits next to the title, where people look first. */}
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="grid max-w-2xl gap-1">
+          <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl">
+            {t("team.list.title")}
+          </h1>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            {t("team.list.description")}
+          </p>
+        </div>
+        {can(centre, "team", "create") ? (
+          <Link href={`${base}/invite`} className={buttonVariants()}>
+            {t("team.actions.invite")}
+          </Link>
+        ) : null}
+      </header>
+
       {notice && isMessageKey(notice) ? (
         <Alert role="status">
           <AlertDescription>{t(notice)}</AlertDescription>
@@ -93,40 +109,7 @@ async function TeamList({
       ) : null}
       <FormError error={errorKey} />
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        {/* GET form: filters live in the URL (shareable, back button works). */}
-        <form method="get" action={base} className="flex flex-wrap items-end gap-3">
-          <div className="grid gap-2">
-            <label htmlFor="q" className="text-sm font-medium">
-              {t("team.filters.search")}
-            </label>
-            <Input id="q" name="q" type="search" defaultValue={query.q ?? ""} className="w-64" />
-          </div>
-          <div className="w-44">
-            <SelectField
-              id="status"
-              name="status"
-              label={t("team.filters.status")}
-              defaultValue={query.status ?? ""}
-            >
-              <option value="">{t("team.filters.allStatuses")}</option>
-              {MEMBERSHIP_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`team.status.${s}`)}
-                </option>
-              ))}
-            </SelectField>
-          </div>
-          <Button type="submit" variant="outline">
-            {t("team.filters.apply")}
-          </Button>
-        </form>
-        {can(centre, "team", "create") ? (
-          <Link href={`${base}/invite`} className={buttonVariants()}>
-            {t("team.actions.invite")}
-          </Link>
-        ) : null}
-      </div>
+      <TeamFilters action={base} q={query.q ?? ""} status={query.status ?? ""} />
 
       {result === null ? (
         <FormError error="common.genericError" />
@@ -144,28 +127,35 @@ async function TeamList({
               can(centre, "team", "create") ? cancelInvitation.bind(null, orgSlug) : undefined
             }
           />
-          <nav aria-label={t("team.list.pagination")} className="flex items-center gap-4 text-sm">
-            {query.page > 1 ? (
-              <Link
-                href={buildHref(base, query, { page: query.page - 1 })}
-                className="hover:underline"
-              >
-                {t("team.list.previous")}
-              </Link>
-            ) : null}
+          <nav
+            aria-label={t("team.list.pagination")}
+            className="flex flex-wrap items-center justify-between gap-3 text-sm"
+          >
             <span className="text-muted-foreground">
               {t("team.list.pageOf")
                 .replace("{page}", String(Math.min(query.page, pageCount)))
                 .replace("{count}", String(pageCount))
                 .replace("{total}", String(total))}
             </span>
-            {query.page < pageCount ? (
-              <Link
-                href={buildHref(base, query, { page: query.page + 1 })}
-                className="hover:underline"
-              >
-                {t("team.list.next")}
-              </Link>
+            {pageCount > 1 ? (
+              <span className="flex gap-2">
+                {query.page > 1 ? (
+                  <Link
+                    href={buildHref(base, query, { page: query.page - 1 })}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    {t("team.list.previous")}
+                  </Link>
+                ) : null}
+                {query.page < pageCount ? (
+                  <Link
+                    href={buildHref(base, query, { page: query.page + 1 })}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    {t("team.list.next")}
+                  </Link>
+                ) : null}
+              </span>
             ) : null}
           </nav>
         </>
@@ -176,11 +166,7 @@ async function TeamList({
 
 export default function TeamPage({ params, searchParams }: PageProps<"/[orgSlug]/team">) {
   return (
-    <main className="grid gap-4 px-4 py-6">
-      <div className="grid gap-1">
-        <h1 className="text-2xl font-semibold">{t("team.list.title")}</h1>
-        <p className="text-muted-foreground">{t("team.list.description")}</p>
-      </div>
+    <main className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-6 sm:py-8">
       <Suspense fallback={<p>{t("common.loading")}</p>}>
         <TeamList params={params} searchParams={searchParams} />
       </Suspense>
