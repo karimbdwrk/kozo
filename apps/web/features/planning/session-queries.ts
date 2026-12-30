@@ -136,7 +136,10 @@ export type CalendarSession = {
 const SESSION_COLUMNS =
   "id, cohort_id, module_id, trainer_membership_id, modality, campus_id, room_id, visio_url, starts_at, ends_at, status, series_id, notes, cohorts!inner(name, training_id), training_modules(name), rooms(name)";
 
-async function trainerNames(organizationId: string, ids: string[]): Promise<Map<string, string>> {
+export async function trainerNames(
+  organizationId: string,
+  ids: string[],
+): Promise<Map<string, string>> {
   if (ids.length === 0) return new Map();
   const supabase = await createClient();
   const { data } = await supabase
