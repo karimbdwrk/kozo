@@ -139,7 +139,12 @@ export const fr = {
 
   "dashboard.title": "Tableau de bord",
   "dashboard.empty": "Les modules de votre centre apparaîtront ici.",
-  "dashboard.notFound": "Ce centre n'existe pas ou vous n'y avez pas accès.",
+  "notFound.code": "Erreur 404",
+  "notFound.title": "Page introuvable",
+  "notFound.body": "L'adresse est peut-être mal saisie, ou la page a été déplacée ou supprimée.",
+  "notFound.home": "Retour à l'accueil",
+  "notFound.centreBody": "Cet élément n'existe pas, a été archivé, ou vous n'y avez pas accès.",
+  "notFound.centreHome": "Retour au tableau de bord",
 
   "campuses.list.title": "Campus",
   "campuses.list.description":
