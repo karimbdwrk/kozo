@@ -19,6 +19,13 @@ export const fr = {
   "nav.team": "Équipe",
   "nav.settings": "Paramètres",
   "nav.account": "Mon profil",
+  "nav.groupSteering": "Pilotage",
+  "nav.groupCatalogue": "Catalogue",
+  "nav.groupCentre": "Centre",
+  "nav.collapse": "Réduire le menu",
+  "nav.expand": "Agrandir le menu",
+  "nav.openMenu": "Ouvrir le menu",
+  "nav.closeMenu": "Fermer le menu",
 
   "auth.errors.emailInvalid": "Saisissez une adresse e-mail valide.",
   "auth.errors.passwordRequired": "Saisissez votre mot de passe.",
