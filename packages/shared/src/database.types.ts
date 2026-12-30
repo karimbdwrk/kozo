@@ -39,12 +39,99 @@ export type Database = {
   }
   public: {
     Tables: {
+      attendance_email_links: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          membership_id: string
+          organization_id: string
+          revoked_at: string | null
+          sent_by_membership_id: string | null
+          session_id: string
+          token_hash: string
+          updated_at: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          membership_id: string
+          organization_id: string
+          revoked_at?: string | null
+          sent_by_membership_id?: string | null
+          session_id: string
+          token_hash: string
+          updated_at?: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          membership_id?: string
+          organization_id?: string
+          revoked_at?: string | null
+          sent_by_membership_id?: string | null
+          session_id?: string
+          token_hash?: string
+          updated_at?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_email_links_membership_id_organization_id_fkey"
+            columns: ["membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "attendance_email_links_membership_id_organization_id_fkey"
+            columns: ["membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "attendance_email_links_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_email_links_sent_by_membership_id_organization__fkey"
+            columns: ["sent_by_membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "attendance_email_links_sent_by_membership_id_organization__fkey"
+            columns: ["sent_by_membership_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "attendance_email_links_session_id_organization_id_fkey"
+            columns: ["session_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       attendance_records: {
         Row: {
           created_at: string
           geo_accuracy_m: number | null
           geo_distance_m: number | null
-          geo_status: Database["public"]["Enums"]["attendance_geo_status"] | null
+          geo_status:
+            Database["public"]["Enums"]["attendance_geo_status"] | null
           id: string
           membership_id: string
           method: Database["public"]["Enums"]["attendance_method"]
@@ -60,7 +147,8 @@ export type Database = {
           created_at?: string
           geo_accuracy_m?: number | null
           geo_distance_m?: number | null
-          geo_status?: Database["public"]["Enums"]["attendance_geo_status"] | null
+          geo_status?:
+            Database["public"]["Enums"]["attendance_geo_status"] | null
           id?: string
           membership_id: string
           method: Database["public"]["Enums"]["attendance_method"]
@@ -75,7 +163,8 @@ export type Database = {
           created_at?: string
           geo_accuracy_m?: number | null
           geo_distance_m?: number | null
-          geo_status?: Database["public"]["Enums"]["attendance_geo_status"] | null
+          geo_status?:
+            Database["public"]["Enums"]["attendance_geo_status"] | null
           id?: string
           membership_id?: string
           method?: Database["public"]["Enums"]["attendance_method"]
@@ -1104,6 +1193,49 @@ export type Database = {
         }
         Returns: undefined
       }
+      attendance_email_link_confirm: {
+        Args: { p_token: string }
+        Returns: {
+          already_recorded: boolean
+          recorded_at: string
+        }[]
+      }
+      attendance_email_link_create: {
+        Args: { p_membership_id: string; p_session_id: string }
+        Returns: {
+          centre_name: string
+          cohort_name: string
+          expires_at: string
+          learner_email: string
+          learner_first_name: string
+          link_id: string
+          module_name: string
+          starts_at: string
+          time_zone: string
+          token: string
+        }[]
+      }
+      attendance_email_link_info: {
+        Args: { p_token: string }
+        Returns: {
+          centre_name: string
+          cohort_name: string
+          expires_at: string
+          learner_first_name: string
+          module_name: string
+          starts_at: string
+          status: string
+          time_zone: string
+        }[]
+      }
+      attendance_email_link_revoke: {
+        Args: { p_link_id: string }
+        Returns: undefined
+      }
+      attendance_location_wanted: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       attendance_qr: {
         Args: { p_session_id: string }
         Returns: {
@@ -1114,7 +1246,6 @@ export type Database = {
           window_opens_at: string
         }[]
       }
-      attendance_location_wanted: { Args: Record<PropertyKey, never>; Returns: boolean }
       attendance_scan: {
         Args: {
           p_accuracy_m?: number
@@ -1188,6 +1319,7 @@ export type Database = {
           geo_distance_m: number
           geo_status: Database["public"]["Enums"]["attendance_geo_status"]
           learner_name: string
+          link_expires_at: string
           membership_id: string
           method: Database["public"]["Enums"]["attendance_method"]
           recorded_at: string
@@ -1215,10 +1347,7 @@ export type Database = {
         | "funders"
         | "news"
       attendance_geo_status:
-        | "in_zone"
-        | "out_of_zone"
-        | "unavailable"
-        | "campus_unlocated"
+        "in_zone" | "out_of_zone" | "unavailable" | "campus_unlocated"
       attendance_method: "qr" | "qr_geo" | "email_link" | "trainer_attested"
       center_type: "of" | "cfa" | "regulated"
       membership_status: "invited" | "active" | "suspended"
@@ -1286,8 +1415,7 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -1311,8 +1439,7 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -1336,8 +1463,7 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }

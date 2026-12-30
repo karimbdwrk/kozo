@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  attendanceLinkInfoSchema,
+  attendanceLinkTokenSchema,
   attendanceSettingsSchema,
   attendanceTokenSchema,
   attestSchema,
@@ -68,8 +70,33 @@ describe("sessionAttendanceRowSchema", () => {
       method: "qr",
       geo_status: "out_of_zone",
       geo_distance_m: 1200,
+      link_expires_at: null,
     });
     expect(row.geo_status).toBe("out_of_zone");
     expect(toAttendanceError("attendance_invalid_location")).toBe("attendance_invalid_location");
+  });
+});
+
+describe("attendanceLinkTokenSchema", () => {
+  it("accepts the database format only", () => {
+    expect(attendanceLinkTokenSchema.safeParse("A".repeat(43)).success).toBe(true);
+    expect(attendanceLinkTokenSchema.safeParse("A".repeat(42)).success).toBe(false);
+    expect(attendanceLinkTokenSchema.safeParse(`${"A".repeat(42)}/`).success).toBe(false);
+  });
+});
+
+describe("attendanceLinkInfoSchema", () => {
+  it("reads an invalid link (no details)", () => {
+    const info = attendanceLinkInfoSchema.parse({
+      status: "invalid",
+      learner_first_name: null,
+      centre_name: null,
+      cohort_name: null,
+      module_name: null,
+      starts_at: null,
+      expires_at: null,
+      time_zone: null,
+    });
+    expect(info.status).toBe("invalid");
   });
 });

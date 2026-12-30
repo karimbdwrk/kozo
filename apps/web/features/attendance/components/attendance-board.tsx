@@ -12,6 +12,7 @@ import { t } from "@/lib/i18n";
 import type { fetchAttendanceBoard } from "../actions";
 import type { AttendanceBoard as Board } from "../queries";
 import { AttestForm } from "./attest-form";
+import { SendLinkButton } from "./send-link-button";
 
 // Refreshed often enough to follow the QR code (new one every 15 s; the
 // database also accepts the previous one) and the arrivals.
@@ -78,11 +79,14 @@ export function AttendanceBoard({
   timeZone,
   load,
   attest,
+  sendLink,
 }: {
   initialBoard: Board;
   timeZone: string;
   load: () => ReturnType<typeof fetchAttendanceBoard>;
   attest: (prev: ActionState, input: unknown) => Promise<ActionState>;
+  // null when Kozo cannot send e-mails (not configured).
+  sendLink: ((prev: ActionState, input: unknown) => Promise<ActionState>) | null;
 }) {
   const [board, setBoard] = useState(initialBoard);
   const [failed, setFailed] = useState(false);
@@ -179,8 +183,21 @@ export function AttendanceBoard({
                         <GeoBadge learner={learner} />
                       </span>
                     ) : (
-                      <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                        {t("attendance.board.notYet")}
+                      <span className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
+                        {learner.link_expires_at
+                          ? t("attendance.link.pending").replace(
+                              "{time}",
+                              time(learner.link_expires_at),
+                            )
+                          : t("attendance.board.notYet")}
+                        {started && sendLink ? (
+                          <SendLinkButton
+                            action={sendLink}
+                            membershipId={learner.membership_id}
+                            resend={learner.link_expires_at !== null}
+                            onSent={refresh}
+                          />
+                        ) : null}
                         {started && attesting !== learner.membership_id ? (
                           <Button
                             type="button"
