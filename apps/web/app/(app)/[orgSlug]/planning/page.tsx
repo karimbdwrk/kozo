@@ -34,20 +34,22 @@ async function Planning({
   const canCreate = team && can(centre, "planning", "create");
 
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">
-          {team ? t("planning.calendar.title") : t("planning.calendar.trainerTitle")}
-        </h1>
+    <div className="grid gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="grid max-w-2xl gap-1">
+          <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl">
+            {team ? t("planning.calendar.title") : t("planning.calendar.trainerTitle")}
+          </h1>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            {canCreate ? t("planning.calendar.hint") : t("planning.calendar.trainerHint")}
+          </p>
+        </div>
         {canCreate ? (
           <Link href={`/${orgSlug}/planning/new`} className={buttonVariants()}>
             {t("planning.sessions.actions.add")}
           </Link>
         ) : null}
-      </div>
-      <p className="text-muted-foreground text-sm">
-        {canCreate ? t("planning.calendar.hint") : t("planning.calendar.trainerHint")}
-      </p>
+      </header>
       <PageMessages searchParams={query} />
       <PlanningCalendar
         orgSlug={orgSlug}
@@ -63,7 +65,7 @@ async function Planning({
 
 export default function PlanningPage({ params, searchParams }: PageProps<"/[orgSlug]/planning">) {
   return (
-    <main className="grid gap-4 px-4 py-6">
+    <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <Suspense fallback={<p>{t("common.loading")}</p>}>
         <Planning params={params} searchParams={searchParams} />
       </Suspense>
