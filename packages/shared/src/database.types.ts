@@ -42,6 +42,9 @@ export type Database = {
       attendance_records: {
         Row: {
           created_at: string
+          geo_accuracy_m: number | null
+          geo_distance_m: number | null
+          geo_status: Database["public"]["Enums"]["attendance_geo_status"] | null
           id: string
           membership_id: string
           method: Database["public"]["Enums"]["attendance_method"]
@@ -55,6 +58,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          geo_accuracy_m?: number | null
+          geo_distance_m?: number | null
+          geo_status?: Database["public"]["Enums"]["attendance_geo_status"] | null
           id?: string
           membership_id: string
           method: Database["public"]["Enums"]["attendance_method"]
@@ -67,6 +73,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          geo_accuracy_m?: number | null
+          geo_distance_m?: number | null
+          geo_status?: Database["public"]["Enums"]["attendance_geo_status"] | null
           id?: string
           membership_id?: string
           method?: Database["public"]["Enums"]["attendance_method"]
@@ -559,6 +568,7 @@ export type Database = {
         Row: {
           afternoon_ends_at: string
           afternoon_starts_at: string
+          attendance_geolocation: boolean
           created_at: string
           enabled_modules: Database["public"]["Enums"]["app_module"][]
           id: string
@@ -572,6 +582,7 @@ export type Database = {
         Insert: {
           afternoon_ends_at?: string
           afternoon_starts_at?: string
+          attendance_geolocation?: boolean
           created_at?: string
           enabled_modules?: Database["public"]["Enums"]["app_module"][]
           id?: string
@@ -584,6 +595,7 @@ export type Database = {
         Update: {
           afternoon_ends_at?: string
           afternoon_starts_at?: string
+          attendance_geolocation?: boolean
           created_at?: string
           enabled_modules?: Database["public"]["Enums"]["app_module"][]
           id?: string
@@ -1102,10 +1114,17 @@ export type Database = {
           window_opens_at: string
         }[]
       }
+      attendance_location_wanted: { Args: Record<PropertyKey, never>; Returns: boolean }
       attendance_scan: {
-        Args: { p_token: string }
+        Args: {
+          p_accuracy_m?: number
+          p_latitude?: number
+          p_longitude?: number
+          p_token: string
+        }
         Returns: {
           already_recorded: boolean
+          geo_status: Database["public"]["Enums"]["attendance_geo_status"]
           recorded_at: string
           session_id: string
         }[]
@@ -1166,6 +1185,8 @@ export type Database = {
       session_attendance: {
         Args: { p_session_id: string }
         Returns: {
+          geo_distance_m: number
+          geo_status: Database["public"]["Enums"]["attendance_geo_status"]
           learner_name: string
           membership_id: string
           method: Database["public"]["Enums"]["attendance_method"]
@@ -1193,6 +1214,11 @@ export type Database = {
         | "companies"
         | "funders"
         | "news"
+      attendance_geo_status:
+        | "in_zone"
+        | "out_of_zone"
+        | "unavailable"
+        | "campus_unlocated"
       attendance_method: "qr" | "qr_geo" | "email_link" | "trainer_attested"
       center_type: "of" | "cfa" | "regulated"
       membership_status: "invited" | "active" | "suspended"
@@ -1359,6 +1385,12 @@ export const Constants = {
         "companies",
         "funders",
         "news",
+      ],
+      attendance_geo_status: [
+        "in_zone",
+        "out_of_zone",
+        "unavailable",
+        "campus_unlocated",
       ],
       attendance_method: ["qr", "qr_geo", "email_link", "trainer_attested"],
       center_type: ["of", "cfa", "regulated"],

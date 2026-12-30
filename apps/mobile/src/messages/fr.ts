@@ -90,6 +90,16 @@ export const fr = {
   "attendance.scan.at": "Enregistrée à {time}.",
   "attendance.scan.again": "Scanner à nouveau",
   "attendance.scan.back": "Retour",
+  "attendance.location.why":
+    "Votre centre vérifie que vous êtes sur le campus. Kozo lira votre position une seule fois, au moment du scan, et ne garde jamais votre position exacte.",
+  "attendance.location.allow": "Autoriser la localisation",
+  "attendance.location.skip": "Continuer sans la localisation",
+  "attendance.location.refused":
+    "Localisation non autorisée : votre présence sera enregistrée avec la mention « position non vérifiée ». Vous pouvez l'autoriser dans les réglages du téléphone.",
+  "attendance.geo.outOfZone":
+    "Votre position semble hors du campus : votre présence est enregistrée et votre formateur en est informé.",
+  "attendance.geo.unavailable":
+    "Votre position n'a pas pu être vérifiée : votre présence est enregistrée et votre formateur en est informé.",
   "attendance.errors.notKozo": "Ce QR code n'est pas un QR code d'émargement Kozo.",
   "attendance.errors.invalid":
     "Ce QR code d'émargement n'est pas valide. Scannez celui affiché par votre formateur.",

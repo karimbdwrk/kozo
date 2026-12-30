@@ -1,6 +1,11 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { requireCentre, requireModule, requirePermission } from "@/features/centres/queries";
+import { AttendanceSettingsForm } from "@/features/attendance/components/attendance-settings-form";
+import { getAttendanceSettings } from "@/features/attendance/queries";
+import { updateAttendanceSettings } from "@/features/attendance/settings-actions";
+import { hasModule, requireCentre, requirePermission } from "@/features/centres/queries";
 import { HalfDaysForm } from "@/features/planning/components/half-days-form";
 import { PageMessages } from "@/features/planning/components/page-messages";
 import { updateHalfDays } from "@/features/planning/session-actions";
@@ -17,26 +22,65 @@ async function Settings({
   const { orgSlug } = await params;
   const centre = await requireCentre(orgSlug);
   requirePermission(centre, "settings", "update");
-  // Only setting for now: the half-days of the planning module.
-  requireModule(centre, "planning");
+  // One section per module: nothing to set when none of them is on.
+  const planning = hasModule(centre, "planning");
+  const attendance = hasModule(centre, "attendance");
+  if (!planning && !attendance) notFound();
 
-  const { halfDays } = await getPlanningSettings(centre.organization.id);
+  const [planningSettings, attendanceSettings] = await Promise.all([
+    planning ? getPlanningSettings(centre.organization.id) : null,
+    attendance ? getAttendanceSettings(centre.organization.id) : null,
+  ]);
 
   return (
-    <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold">{t("planning.settings.title")}</h1>
-      <PageMessages searchParams={await searchParams} />
-      <section className="grid gap-4" aria-labelledby="half-days-title">
-        <div className="grid gap-1">
-          <h2 id="half-days-title" className="text-lg font-semibold">
-            {t("planning.settings.halfDaysTitle")}
-          </h2>
-          <p className="text-muted-foreground max-w-2xl text-sm">
-            {t("planning.settings.halfDaysIntro")}
-          </p>
-        </div>
-        <HalfDaysForm action={updateHalfDays.bind(null, orgSlug)} defaultValues={halfDays} />
-      </section>
+    <div className="grid gap-10">
+      <div className="grid gap-4">
+        <h1 className="text-2xl font-semibold">{t("planning.settings.title")}</h1>
+        <PageMessages searchParams={await searchParams} />
+      </div>
+      {planningSettings ? (
+        <section className="grid gap-4" aria-labelledby="half-days-title">
+          <div className="grid gap-1">
+            <h2 id="half-days-title" className="text-lg font-semibold">
+              {t("planning.settings.halfDaysTitle")}
+            </h2>
+            <p className="text-muted-foreground max-w-2xl text-sm">
+              {t("planning.settings.halfDaysIntro")}
+            </p>
+          </div>
+          <HalfDaysForm
+            action={updateHalfDays.bind(null, orgSlug)}
+            defaultValues={planningSettings.halfDays}
+          />
+        </section>
+      ) : null}
+      {attendanceSettings ? (
+        <section className="grid gap-4" aria-labelledby="attendance-settings-title">
+          <div className="grid gap-1">
+            <h2 id="attendance-settings-title" className="text-lg font-semibold">
+              {t("attendance.settings.title")}
+            </h2>
+            <p className="text-muted-foreground max-w-2xl text-sm">
+              {t("attendance.settings.intro")}
+            </p>
+          </div>
+          {attendanceSettings.geolocation && attendanceSettings.campusesWithoutPosition > 0 ? (
+            <p className="max-w-2xl text-sm" role="status">
+              {t("attendance.settings.campusesWithoutPosition").replace(
+                "{count}",
+                String(attendanceSettings.campusesWithoutPosition),
+              )}{" "}
+              <Link href={`/${orgSlug}/campuses`} className="underline">
+                {t("attendance.settings.campusesLink")}
+              </Link>
+            </p>
+          ) : null}
+          <AttendanceSettingsForm
+            action={updateAttendanceSettings.bind(null, orgSlug)}
+            defaultGeolocation={attendanceSettings.geolocation}
+          />
+        </section>
+      ) : null}
     </div>
   );
 }

@@ -24,6 +24,37 @@ const METHOD_KEYS: Record<string, string> = {
   trainer_attested: "attendance.method.trainer_attested",
 };
 
+// Only what deserves the trainer's attention: in zone needs no badge (the
+// method already says "QR code et position").
+const GEO_KEYS: Record<string, string> = {
+  out_of_zone: "attendance.geo.outOfZone",
+  unavailable: "attendance.geo.unavailable",
+  campus_unlocated: "attendance.geo.campusUnlocated",
+};
+
+const kilometres = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+
+function formatDistance(metres: number): string {
+  return metres < 1000 ? `${metres} m` : `${kilometres.format(metres / 1000)} km`;
+}
+
+function GeoBadge({ learner }: { learner: SessionAttendanceRow }) {
+  const key = learner.geo_status ? GEO_KEYS[learner.geo_status] : undefined;
+  if (!key) return null;
+  const text =
+    learner.geo_status === "out_of_zone" && learner.geo_distance_m !== null
+      ? t("attendance.geo.outOfZoneAt").replace(
+          "{distance}",
+          formatDistance(learner.geo_distance_m),
+        )
+      : t(key);
+  return (
+    <span className="rounded border border-amber-600 px-2 py-0.5 text-xs font-medium text-amber-800">
+      {text}
+    </span>
+  );
+}
+
 function useQrImage(token: string | null) {
   const [image, setImage] = useState<{ token: string; src: string } | null>(null);
   useEffect(() => {
@@ -138,13 +169,14 @@ export function AttendanceBoard({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">{name}</span>
                     {learner.recorded_at ? (
-                      <span className="text-sm">
+                      <span className="flex flex-wrap items-center gap-2 text-sm">
                         {t("attendance.board.presentAt")
                           .replace("{time}", time(learner.recorded_at))
                           .replace(
                             "{method}",
                             t(METHOD_KEYS[learner.method ?? ""] ?? "attendance.method.qr"),
                           )}
+                        <GeoBadge learner={learner} />
                       </span>
                     ) : (
                       <span className="text-muted-foreground flex items-center gap-2 text-sm">
