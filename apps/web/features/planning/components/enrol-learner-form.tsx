@@ -36,9 +36,12 @@ export function EnrolLearnerForm({
       className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start"
       onSubmit={form.handleSubmit(() => submit(form.getValues()))}
     >
-      <div className="sm:col-span-2">
-        <FormError error={state.error} />
-      </div>
+      {/* Only takes a grid row when there is something to say. */}
+      {state.error ? (
+        <div className="sm:col-span-2">
+          <FormError error={state.error} />
+        </div>
+      ) : null}
       <SelectField
         id="membershipId"
         label={t("planning.enrolments.fields.learner")}

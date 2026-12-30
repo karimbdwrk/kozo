@@ -150,6 +150,27 @@ export async function listCohorts(
   return data.map(({ trainings, ...cohort }) => ({ ...cohort, training_name: trainings.name }));
 }
 
+export type CohortSummary = CohortWithTraining & { learnerCount: number };
+
+// The groups page: each group with its training and how many learners it has.
+export async function listCohortSummaries(organizationId: string): Promise<CohortSummary[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cohorts")
+    .select(`${COHORT_COLUMNS}, trainings!inner(name), cohort_learners(count)`)
+    .eq("organization_id", organizationId)
+    .order("archived_at", { ascending: true, nullsFirst: true })
+    .order("starts_on", { ascending: false, nullsFirst: false })
+    .order("name")
+    .limit(1000);
+  if (error) return null;
+  return data.map(({ trainings, cohort_learners, ...cohort }) => ({
+    ...cohort,
+    training_name: trainings.name,
+    learnerCount: cohort_learners[0]?.count ?? 0,
+  }));
+}
+
 export async function getCohort(
   organizationId: string,
   cohortId: string,

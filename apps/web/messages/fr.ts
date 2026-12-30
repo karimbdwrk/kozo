@@ -207,8 +207,6 @@ export const fr = {
   "campuses.trainers.errors.notTrainer":
     "Seul un membre avec le rôle Formateur peut être rattaché.",
   "planning.list.archivedBadge": "(archivé)",
-  "planning.actions.open": "Ouvrir",
-  "planning.actions.view": "Voir",
   "planning.actions.edit": "Modifier",
   "planning.actions.save": "Enregistrer",
   "planning.actions.archive": "Archiver",
@@ -278,10 +276,20 @@ export const fr = {
   "planning.modules.actions.add": "Ajouter",
 
   "planning.cohorts.back": "← Retour aux groupes",
+  "planning.cohorts.backShort": "Groupes",
   "planning.cohorts.list.title": "Groupes",
   "planning.cohorts.list.intro":
     "Un groupe réunit les apprenants qui suivent une formation ensemble, par exemple « Bureautique – Mars 2027 ».",
   "planning.cohorts.list.empty": "Aucun groupe pour l'instant.",
+  "planning.cohorts.list.archivedTitle": "Archivés",
+  "planning.cohorts.list.archivedHint":
+    "Un groupe archivé est mis de côté avec ses inscriptions. Réactivez-le pour le retrouver.",
+  "planning.cohorts.list.learnerOne": "1 apprenant",
+  "planning.cohorts.list.learnerMany": "{count} apprenants",
+  "planning.cohorts.list.noLearner": "Aucun apprenant",
+  "planning.cohorts.status.ongoing": "En cours",
+  "planning.cohorts.status.upcoming": "À venir",
+  "planning.cohorts.status.finished": "Terminé",
   "planning.cohorts.list.period": "du {start} au {end}",
   "planning.cohorts.list.from": "à partir du {start}",
   "planning.cohorts.list.until": "jusqu'au {end}",
@@ -301,7 +309,7 @@ export const fr = {
   "planning.cohorts.actions.add": "Créer un groupe",
   "planning.cohorts.actions.create": "Créer le groupe",
 
-  "planning.enrolments.title": "Apprenants inscrits ({count})",
+  "planning.enrolments.titleShort": "Apprenants",
   "planning.enrolments.empty": "Aucun apprenant inscrit pour l'instant.",
   "planning.enrolments.addTitle": "Inscrire un apprenant",
   "planning.enrolments.noneAvailable":
@@ -310,7 +318,7 @@ export const fr = {
   "planning.enrolments.fields.learner": "Apprenant",
   "planning.enrolments.fields.learnerPlaceholder": "Choisir un apprenant",
   "planning.enrolments.actions.enrol": "Inscrire",
-  "planning.enrolments.actions.remove": "Retirer du groupe",
+  "planning.enrolments.actions.removeShort": "Retirer",
 
   "planning.calendar.title": "Planning",
   "planning.calendar.hint":

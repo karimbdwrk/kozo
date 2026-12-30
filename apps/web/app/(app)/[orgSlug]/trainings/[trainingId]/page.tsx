@@ -1,14 +1,25 @@
 import { emptyTrainingModuleForm } from "@kozo/shared";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { z } from "zod";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormError } from "@/features/auth/components/form-error";
 import { can, requireCentre, requirePermission } from "@/features/centres/queries";
 import { createModule, setModuleArchived, updateTraining } from "@/features/planning/actions";
+import {
+  BackLink,
+  CARD,
+  CARD_FOOTER,
+  CARD_LIST,
+  PAGE_TITLE,
+  ROW,
+  Section,
+  STATIC_ROW,
+  STRETCHED,
+} from "@/features/planning/components/list-ui";
 import { ModuleForm } from "@/features/planning/components/module-form";
 import { formatPeriod, PageMessages } from "@/features/planning/components/page-messages";
 import { TrainingForm } from "@/features/planning/components/training-form";
@@ -22,45 +33,6 @@ import {
   type TrainingModule,
 } from "@/features/planning/queries";
 import { t } from "@/lib/i18n";
-
-// Same row and card language as the trainings list: pressed feedback is
-// instant (no delay on the way in), colour only.
-const ROW =
-  "relative flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-muted/60 active:bg-muted active:duration-0";
-const STATIC_ROW = "flex items-center gap-3 px-4 py-3";
-const CARD = "bg-card ring-foreground/10 overflow-hidden rounded-xl ring-1";
-// The link covers the whole row; other controls sit above it (relative z-10).
-const STRETCHED =
-  "focus-visible:after:ring-ring/50 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset";
-
-function Section({
-  id,
-  title,
-  hint,
-  action,
-  children,
-}: {
-  id: string;
-  title: string;
-  hint?: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} className="grid gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 px-1">
-        <div className="grid min-w-0 flex-1 basis-64 gap-0.5">
-          <h2 id={id} className="text-lg leading-snug font-semibold tracking-[-0.01em]">
-            {title}
-          </h2>
-          {hint ? <p className="text-muted-foreground text-sm leading-relaxed">{hint}</p> : null}
-        </div>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 // The module's place in the training, as the trainer would say it: 1, 2, 3…
 function Step({ value, muted }: { value: number | null; muted?: boolean }) {
@@ -140,7 +112,7 @@ function ModuleList({
         </ol>
       )}
       {canCreate ? (
-        <div className="bg-muted/40 border-foreground/10 grid gap-3 border-t px-4 py-4">
+        <div className={CARD_FOOTER}>
           <h3 className="text-sm font-medium">{t("planning.modules.addTitle")}</h3>
           <ModuleForm
             // A new key after each addition resets the inline form.
@@ -172,7 +144,7 @@ function ArchivedModules({
       <h3 className="text-muted-foreground px-1 text-sm font-medium">
         {t("planning.modules.archivedTitle")}
       </h3>
-      <ul className={`${CARD} divide-foreground/10 divide-y`}>
+      <ul className={CARD_LIST}>
         {modules.map((module) => (
           <li key={module.id} className={STATIC_ROW}>
             <Step value={null} muted />
@@ -196,7 +168,7 @@ function ArchivedModules({
 
 function CohortList({ cohorts, orgSlug }: { cohorts: CohortWithTraining[]; orgSlug: string }) {
   return (
-    <ul className={`${CARD} divide-foreground/10 divide-y`}>
+    <ul className={CARD_LIST}>
       {cohorts.map((cohort) => {
         const archived = cohort.archived_at !== null;
         const period = formatPeriod(cohort.starts_on, cohort.ends_on);
@@ -265,15 +237,9 @@ async function TrainingDetail({
   return (
     <div className="grid gap-10">
       <header className="grid gap-3">
-        <Link
-          href={`/${orgSlug}/trainings`}
-          className="text-muted-foreground hover:text-foreground -ml-1 inline-flex w-fit items-center gap-0.5 rounded-md py-1 pr-2 text-sm transition-colors duration-150"
-        >
-          <ChevronLeft aria-hidden className="size-4" />
-          {t("planning.trainings.backShort")}
-        </Link>
+        <BackLink href={`/${orgSlug}/trainings`}>{t("planning.trainings.backShort")}</BackLink>
         <div className="grid gap-1">
-          <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-3xl">
+          <h1 className={PAGE_TITLE}>
             {training.name}
             {training.code ? (
               <span className="text-muted-foreground ml-3 align-middle text-sm font-normal tracking-normal tabular-nums">
