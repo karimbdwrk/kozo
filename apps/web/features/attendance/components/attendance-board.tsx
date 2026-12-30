@@ -1,12 +1,14 @@
 "use client";
 
 import { utcToLocal, type SessionAttendanceRow } from "@kozo/shared";
+import { Check } from "lucide-react";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { ActionState } from "@/features/auth/action-state";
 import { FormError } from "@/features/auth/components/form-error";
+import { CARD } from "@/features/planning/components/list-ui";
 import { t } from "@/lib/i18n";
 
 import type { fetchAttendanceBoard } from "../actions";
@@ -50,7 +52,7 @@ function GeoBadge({ learner }: { learner: SessionAttendanceRow }) {
         )
       : t(key);
   return (
-    <span className="rounded border border-amber-600 px-2 py-0.5 text-xs font-medium text-amber-800">
+    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
       {text}
     </span>
   );
@@ -72,6 +74,13 @@ function useQrImage(token: string | null) {
   }, [token]);
   // Never show the image of a previous token.
   return image && image.token === token ? image.src : null;
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const letters =
+    parts.length > 1 ? `${parts[0]?.[0] ?? ""}${parts.at(-1)?.[0] ?? ""}` : (parts[0]?.[0] ?? "·");
+  return letters.toLocaleUpperCase("fr-FR");
 }
 
 export function AttendanceBoard({
@@ -123,12 +132,25 @@ export function AttendanceBoard({
     refresh();
   }, [refresh]);
 
+  const ratio = learners.length > 0 ? presentCount / learners.length : 0;
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section aria-labelledby="qr-title" className="grid content-start gap-4">
-        <h2 id="qr-title" className="text-lg font-semibold">
-          {t("attendance.board.qrTitle")}
-        </h2>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+      <section aria-labelledby="qr-title" className={`${CARD} grid content-start gap-4 p-4 sm:p-5`}>
+        <div className="flex items-center justify-between gap-3">
+          <h3 id="qr-title" className="text-base font-semibold">
+            {t("attendance.board.qrTitle")}
+          </h3>
+          {qr.token ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600/10 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
+              <span
+                aria-hidden
+                className="size-1.5 rounded-full bg-current motion-safe:animate-pulse"
+              />
+              {t("attendance.board.live")}
+            </span>
+          ) : null}
+        </div>
         {qr.token ? (
           <>
             {qrImage ? (
@@ -136,18 +158,21 @@ export function AttendanceBoard({
               <img
                 src={qrImage}
                 alt={t("attendance.board.qrAlt")}
-                className="aspect-square w-full max-w-md rounded-lg border bg-white"
+                className="ring-foreground/10 mx-auto aspect-square w-full max-w-sm rounded-xl bg-white ring-1"
               />
             ) : (
-              <div className="aspect-square w-full max-w-md rounded-lg border" aria-hidden />
+              <div
+                className="bg-muted mx-auto aspect-square w-full max-w-sm rounded-xl"
+                aria-hidden
+              />
             )}
-            <p className="text-base">{t("attendance.board.qrHint")}</p>
+            <p className="text-sm leading-relaxed">{t("attendance.board.qrHint")}</p>
             <p className="text-muted-foreground text-sm">
               {t("attendance.board.closesAt").replace("{time}", time(qr.window_closes_at))}
             </p>
           </>
         ) : (
-          <p className="text-base" role="status">
+          <p className="text-muted-foreground text-sm leading-relaxed" role="status">
             {started
               ? t("attendance.board.closed").replace("{time}", time(qr.window_closes_at))
               : t("attendance.board.notOpen").replace("{time}", time(qr.window_opens_at))}
@@ -156,41 +181,86 @@ export function AttendanceBoard({
         {failed ? <FormError error="attendance.board.refreshFailed" /> : null}
       </section>
 
-      <section aria-labelledby="learners-title" className="grid content-start gap-4">
-        <h2 id="learners-title" className="text-lg font-semibold">
-          {t("attendance.board.learnersTitle")
-            .replace("{present}", String(presentCount))
-            .replace("{total}", String(learners.length))}
-        </h2>
+      <section aria-labelledby="learners-title" className={CARD}>
+        <div className="grid gap-2.5 px-4 pt-4 pb-3 sm:px-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 id="learners-title" className="text-base font-semibold">
+              {t("attendance.board.learnersHeading")}
+            </h3>
+            <p className="text-muted-foreground text-sm tabular-nums" aria-live="polite">
+              {t("attendance.board.presentCount")
+                .replace("{present}", String(presentCount))
+                .replace("{total}", String(learners.length))}
+            </p>
+          </div>
+          {learners.length > 0 ? (
+            <div
+              role="progressbar"
+              aria-label={t("attendance.board.learnersHeading")}
+              aria-valuemin={0}
+              aria-valuemax={learners.length}
+              aria-valuenow={presentCount}
+              className="bg-foreground/10 h-1.5 overflow-hidden rounded-full"
+            >
+              <div
+                className="h-full rounded-full bg-emerald-600 transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                style={{ width: `${ratio * 100}%` }}
+              />
+            </div>
+          ) : null}
+        </div>
         {learners.length === 0 ? (
-          <p className="text-muted-foreground">{t("attendance.board.noLearner")}</p>
+          <p className="text-muted-foreground border-foreground/10 border-t px-4 py-4 text-sm sm:px-5">
+            {t("attendance.board.noLearner")}
+          </p>
         ) : (
-          <ul className="grid gap-2" aria-live="polite">
+          <ul className="divide-foreground/10 border-foreground/10 divide-y border-t">
             {learners.map((learner: SessionAttendanceRow) => {
               const name = learner.learner_name ?? t("attendance.board.unnamed");
+              const present = learner.recorded_at !== null;
               return (
-                <li key={learner.membership_id} className="grid gap-3 rounded-lg border p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium">{name}</span>
-                    {learner.recorded_at ? (
-                      <span className="flex flex-wrap items-center gap-2 text-sm">
-                        {t("attendance.board.presentAt")
-                          .replace("{time}", time(learner.recorded_at))
-                          .replace(
-                            "{method}",
-                            t(METHOD_KEYS[learner.method ?? ""] ?? "attendance.method.qr"),
-                          )}
-                        <GeoBadge learner={learner} />
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
-                        {learner.link_expires_at
-                          ? t("attendance.link.pending").replace(
+                <li key={learner.membership_id} className="grid gap-3 px-4 py-3 sm:px-5">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <span
+                      aria-hidden
+                      className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                        present
+                          ? "bg-emerald-600/10 text-emerald-800 dark:text-emerald-300"
+                          : "bg-foreground/[0.07] text-foreground"
+                      }`}
+                    >
+                      {initials(name)}
+                    </span>
+                    <div className="grid min-w-0 flex-1 basis-40 gap-0.5">
+                      <p className="font-medium [overflow-wrap:anywhere]">{name}</p>
+                      {learner.recorded_at ? (
+                        <p className="flex flex-wrap items-center gap-2 text-sm">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/10 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
+                            <Check aria-hidden className="size-3" />
+                            {t("attendance.board.presentShort").replace(
                               "{time}",
-                              time(learner.link_expires_at),
-                            )
-                          : t("attendance.board.notYet")}
-                        {started && sendLink ? (
+                              time(learner.recorded_at),
+                            )}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {t(METHOD_KEYS[learner.method ?? ""] ?? "attendance.method.qr")}
+                          </span>
+                          <GeoBadge learner={learner} />
+                        </p>
+                      ) : (
+                        <p className="text-muted-foreground text-sm">
+                          {learner.link_expires_at
+                            ? t("attendance.link.pending").replace(
+                                "{time}",
+                                time(learner.link_expires_at),
+                              )
+                            : t("attendance.board.notYet")}
+                        </p>
+                      )}
+                    </div>
+                    {!present && started && attesting !== learner.membership_id ? (
+                      <div className="flex flex-wrap items-start gap-2 max-sm:w-full max-sm:pl-12">
+                        {sendLink ? (
                           <SendLinkButton
                             action={sendLink}
                             membershipId={learner.membership_id}
@@ -198,27 +268,27 @@ export function AttendanceBoard({
                             onSent={refresh}
                           />
                         ) : null}
-                        {started && attesting !== learner.membership_id ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setAttesting(learner.membership_id)}
-                          >
-                            {t("attendance.attest.open")}
-                          </Button>
-                        ) : null}
-                      </span>
-                    )}
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setAttesting(learner.membership_id)}
+                        >
+                          {t("attendance.attest.open")}
+                        </Button>
+                      </div>
+                    ) : null}
                   </div>
                   {attesting === learner.membership_id ? (
-                    <AttestForm
-                      action={attest}
-                      membershipId={learner.membership_id}
-                      learnerName={name}
-                      onDone={afterAttest}
-                      onCancel={closeForm}
-                    />
+                    <div className="bg-muted/40 ring-foreground/10 rounded-lg p-3 ring-1 sm:ml-12">
+                      <AttestForm
+                        action={attest}
+                        membershipId={learner.membership_id}
+                        learnerName={name}
+                        onDone={afterAttest}
+                        onCancel={closeForm}
+                      />
+                    </div>
                   ) : null}
                 </li>
               );

@@ -32,7 +32,7 @@ export function SendLinkButton({
     <span className="grid gap-1">
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="sm"
         disabled={pending}
         onClick={() => submit({ membershipId })}
