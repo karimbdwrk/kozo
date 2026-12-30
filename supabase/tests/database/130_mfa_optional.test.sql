@@ -3,7 +3,7 @@
 --        (20261229090000); isolation between centres is unchanged;
 --   on : aal1 gets nothing, with or without a factor.
 begin;
-select plan(14);
+select plan(13);
 
 select tests.seed_two_centres();
 
