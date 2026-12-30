@@ -346,11 +346,18 @@ export const fr = {
   "planning.calendar.loading": "Chargement du planning…",
 
   "planning.sessions.back": "← Retour au planning",
+  "planning.sessions.backShort": "Planning",
   "planning.sessions.new.title": "Planifier un cours",
   "planning.sessions.new.noCohort":
     "Créez d'abord un groupe : chaque cours est donné à un groupe d'apprenants.",
-  "planning.sessions.detail.when": "Le {date}, de {start} à {end}",
   "planning.sessions.detail.editTitle": "Modifier ce cours",
+  "planning.sessions.detail.cancelledTitle": "Ce cours est annulé.",
+  "planning.sessions.detail.joinVisio": "Rejoindre la visio",
+  "planning.sessions.detail.newTab": "(nouvel onglet)",
+  "planning.sessions.detail.notes": "Notes",
+  "planning.sessions.timing.upcoming": "À venir",
+  "planning.sessions.timing.ongoing": "En cours",
+  "planning.sessions.timing.finished": "Terminé",
   "planning.sessions.detail.seriesHint":
     "Ce cours fait partie d'une série : seule cette date sera modifiée.",
   "planning.sessions.detail.cancelHint":
@@ -627,10 +634,12 @@ export const fr = {
     "L'émargement est fermé depuis {time} (15 premières minutes du cours). Vous pouvez encore marquer un apprenant présent.",
   "attendance.board.refreshFailed":
     "La mise à jour a échoué. Vérifiez la connexion : la page réessaie toute seule.",
-  "attendance.board.learnersTitle": "Apprenants présents : {present} sur {total}",
   "attendance.board.noLearner": "Aucun apprenant inscrit dans ce groupe.",
+  "attendance.board.live": "En direct",
+  "attendance.board.learnersHeading": "Apprenants",
+  "attendance.board.presentCount": "{present} présents sur {total}",
+  "attendance.board.presentShort": "Présent à {time}",
   "attendance.board.unnamed": "Apprenant sans nom",
-  "attendance.board.presentAt": "Présent à {time} · {method}",
   "attendance.board.notYet": "Pas encore émargé",
   "attendance.method.qr": "QR code",
   "attendance.method.qr_geo": "QR code et position",
