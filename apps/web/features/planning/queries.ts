@@ -49,6 +49,40 @@ export async function listTrainings(organizationId: string): Promise<Training[] 
   return data;
 }
 
+export type TrainingSummary = Training & {
+  moduleCount: number;
+  // Sum of the planned hours of the modules that have some.
+  plannedHours: number;
+  cohortCount: number;
+};
+
+// The catalogue page: each training with what it holds (active modules and
+// groups only), so a row tells what is inside without opening it.
+export async function listTrainingSummaries(
+  organizationId: string,
+): Promise<TrainingSummary[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("trainings")
+    .select(
+      `${TRAINING_COLUMNS}, training_modules(planned_hours, archived_at), cohorts(archived_at)`,
+    )
+    .eq("organization_id", organizationId)
+    .order("archived_at", { ascending: true, nullsFirst: true })
+    .order("name")
+    .limit(1000);
+  if (error) return null;
+  return data.map(({ training_modules, cohorts, ...training }) => {
+    const modules = training_modules.filter((m) => m.archived_at === null);
+    return {
+      ...training,
+      moduleCount: modules.length,
+      plannedHours: modules.reduce((sum, m) => sum + (m.planned_hours ?? 0), 0),
+      cohortCount: cohorts.filter((c) => c.archived_at === null).length,
+    };
+  });
+}
+
 export async function getTraining(
   organizationId: string,
   trainingId: string,
