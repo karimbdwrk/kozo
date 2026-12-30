@@ -582,6 +582,19 @@ export const fr = {
   "attendance.method.qr_geo": "QR code et position",
   "attendance.method.email_link": "lien par e-mail",
   "attendance.method.trainer_attested": "marqué par le formateur",
+  "attendance.geo.outOfZone": "Hors zone",
+  "attendance.geo.outOfZoneAt": "Hors zone · à {distance} du campus",
+  "attendance.geo.unavailable": "Position non vérifiée",
+  "attendance.geo.campusUnlocated": "Position du campus non renseignée",
+  "attendance.settings.title": "Émargement",
+  "attendance.settings.intro":
+    "La position est un indice, pas une preuve : un apprenant hors zone ou qui refuse la localisation peut quand même émarger, et vous le voyez sur la page du cours.",
+  "attendance.settings.geolocationLabel": "Vérifier la position lors de l'émargement",
+  "attendance.settings.geolocationHint":
+    "Pour les cours sur place, l'application lit la position de l'apprenant une seule fois, au moment du scan. Kozo garde seulement « dans la zone » ou non et la distance arrondie, jamais la position exacte. Jamais pour les cours à distance.",
+  "attendance.settings.campusesWithoutPosition":
+    "{count} campus sans position GPS : la vérification ne pourra pas s'y faire.",
+  "attendance.settings.campusesLink": "Compléter les campus",
   "attendance.attest.open": "Marquer présent",
   "attendance.attest.reasonLabel": "Pourquoi marquer {name} présent sans scan ?",
   "attendance.attest.reasonHint":

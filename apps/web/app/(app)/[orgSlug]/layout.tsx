@@ -51,7 +51,8 @@ async function CentreHeader({ params }: { params: Promise<{ orgSlug: string }> }
               </li>
             </>
           ) : null}
-          {can(centre, "settings", "update") && hasModule(centre, "planning") ? (
+          {can(centre, "settings", "update") &&
+          (hasModule(centre, "planning") || hasModule(centre, "attendance")) ? (
             <li>
               <Link href={`/${orgSlug}/settings`} className="hover:underline">
                 {t("nav.settings")}

@@ -25,3 +25,30 @@ export async function getAttendanceBoard(sessionId: string): Promise<AttendanceB
   if (!parsedQr.success || !parsedLearners.success) return null;
   return { qr: parsedQr.data[0] as AttendanceQr, learners: parsedLearners.data };
 }
+
+export type AttendanceSettings = {
+  geolocation: boolean;
+  // Active campuses without a position: the check cannot work there.
+  campusesWithoutPosition: number;
+};
+
+export async function getAttendanceSettings(organizationId: string): Promise<AttendanceSettings> {
+  const supabase = await createClient();
+  const [settings, campuses] = await Promise.all([
+    supabase
+      .from("organization_settings")
+      .select("attendance_geolocation")
+      .eq("organization_id", organizationId)
+      .maybeSingle(),
+    supabase
+      .from("campuses")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", organizationId)
+      .is("archived_at", null)
+      .is("latitude", null),
+  ]);
+  return {
+    geolocation: settings.data?.attendance_geolocation ?? false,
+    campusesWithoutPosition: campuses.count ?? 0,
+  };
+}
