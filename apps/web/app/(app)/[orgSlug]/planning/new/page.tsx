@@ -53,12 +53,26 @@ async function NewSession({
 
   return (
     <>
-      <Link href={`/${orgSlug}/planning`} className="text-muted-foreground text-sm hover:underline">
-        {t("planning.sessions.back")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("planning.sessions.new.title")}</h1>
+      <header className="grid gap-3">
+        <Link
+          href={`/${orgSlug}/planning`}
+          className="text-muted-foreground hover:text-foreground w-fit text-sm transition-colors duration-150"
+        >
+          {t("planning.sessions.back")}
+        </Link>
+        <div className="grid gap-1">
+          <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl">
+            {t("planning.sessions.new.title")}
+          </h1>
+          {options.cohorts.length > 0 ? (
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {t("planning.sessions.new.description")}
+            </p>
+          ) : null}
+        </div>
+      </header>
       {options.cohorts.length === 0 ? (
-        <div className="grid gap-4">
+        <div className="bg-card ring-foreground/10 grid gap-4 rounded-xl p-5 ring-1">
           <p className="text-muted-foreground">{t("planning.sessions.new.noCohort")}</p>
           <div>
             <Link href={`/${orgSlug}/cohorts/new`} className={buttonVariants()}>
@@ -74,6 +88,7 @@ async function NewSession({
           halfDays={settings.halfDays}
           defaultValues={prefill(await searchParams, settings.halfDays)}
           submitLabel="planning.sessions.actions.create"
+          cancelHref={`/${orgSlug}/planning`}
         />
       )}
     </>
@@ -85,7 +100,7 @@ export default function NewSessionPage({
   searchParams,
 }: PageProps<"/[orgSlug]/planning/new">) {
   return (
-    <main className="grid gap-4 px-4 py-6">
+    <main className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-6 sm:py-8">
       <Suspense fallback={<p>{t("common.loading")}</p>}>
         <NewSession params={params} searchParams={searchParams} />
       </Suspense>
