@@ -5,7 +5,11 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { canRunAttendance } from "@/features/attendance/access";
-import { attestAttendance, fetchAttendanceBoard } from "@/features/attendance/actions";
+import {
+  attestAttendance,
+  fetchAttendanceBoard,
+  sendAttendanceLink,
+} from "@/features/attendance/actions";
 import { AttendanceBoard } from "@/features/attendance/components/attendance-board";
 import { getAttendanceBoard } from "@/features/attendance/queries";
 import { FormError } from "@/features/auth/components/form-error";
@@ -20,6 +24,7 @@ import {
   getSession,
   getSessionFormOptions,
 } from "@/features/planning/session-queries";
+import { isEmailConfigured } from "@/lib/email/send";
 import { t } from "@/lib/i18n";
 
 async function SessionDetail({
@@ -149,6 +154,9 @@ async function SessionDetail({
               timeZone={settings.timeZone}
               load={fetchAttendanceBoard.bind(null, orgSlug, session.id)}
               attest={attestAttendance.bind(null, orgSlug, session.id)}
+              sendLink={
+                isEmailConfigured() ? sendAttendanceLink.bind(null, orgSlug, session.id) : null
+              }
             />
           ) : (
             <FormError error="common.genericError" />

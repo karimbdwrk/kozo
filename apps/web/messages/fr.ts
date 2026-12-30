@@ -534,6 +534,16 @@ export const fr = {
   "team.errors.removeRefused":
     "Impossible de retirer ce membre : c'est le dernier membre de la Direction, ou son rôle dépasse vos droits.",
 
+  "emails.attendanceLink.subject": "Confirmez votre présence – {centre}",
+  "emails.attendanceLink.greeting": "Bonjour,",
+  "emails.attendanceLink.greetingName": "Bonjour {name},",
+  "emails.attendanceLink.body":
+    "Votre formateur vous envoie ce lien pour confirmer votre présence au cours {cours} de {time}.",
+  "emails.attendanceLink.button": "Je confirme ma présence",
+  "emails.attendanceLink.validity":
+    "Ce lien fonctionne une seule fois, jusqu'à {time}. Un nouveau lien remplace celui-ci.",
+  "emails.attendanceLink.footer":
+    "Vous n'êtes pas en cours ? Ignorez ce message : rien ne sera enregistré.",
   "emails.invitation.subject": "Invitation à rejoindre {centre} sur Kozo",
   "emails.invitation.body": "{centre} vous invite à rejoindre son espace sur Kozo.",
   "emails.invitation.steps":
@@ -595,6 +605,33 @@ export const fr = {
   "attendance.settings.campusesWithoutPosition":
     "{count} campus sans position GPS : la vérification ne pourra pas s'y faire.",
   "attendance.settings.campusesLink": "Compléter les campus",
+  "attendance.link.send": "Envoyer un lien par e-mail",
+  "attendance.link.resend": "Renvoyer le lien",
+  "attendance.link.sending": "Envoi…",
+  "attendance.link.pending": "Lien envoyé, valable jusqu'à {time}",
+  "attendance.errors.ended": "Ce cours est terminé.",
+  "attendance.errors.alreadyRecorded": "Cet apprenant est déjà marqué présent.",
+  "attendance.errors.tooManyLinks":
+    "Trop de liens envoyés à cet apprenant pour ce cours. Marquez-le présent vous-même si besoin.",
+  "attendance.errors.emailNotConfigured": "L'envoi d'e-mails n'est pas configuré.",
+  "attendance.errors.emailFailed":
+    "L'e-mail n'a pas pu être envoyé. Réessayez, ou marquez l'apprenant présent vous-même.",
+  "attendance.confirm.title": "Confirmer ma présence",
+  "attendance.confirm.intro": "Confirmez votre présence au cours {cours} de {time} ({centre}).",
+  "attendance.confirm.introName":
+    "Bonjour {name}, confirmez votre présence au cours {cours} de {time} ({centre}).",
+  "attendance.confirm.submit": "Je confirme ma présence",
+  "attendance.confirm.validity": "Ce lien fonctionne une seule fois, jusqu'à {time}.",
+  "attendance.confirm.done": "Votre présence est enregistrée. Vous pouvez fermer cette page.",
+  "attendance.confirm.invalid":
+    "Ce lien n'est pas valide. Vérifiez que vous avez ouvert le lien complet reçu par e-mail.",
+  "attendance.confirm.used": "Ce lien a déjà servi.",
+  "attendance.confirm.expired":
+    "Ce lien a expiré. Demandez à votre formateur de vous en renvoyer un.",
+  "attendance.confirm.revoked":
+    "Ce lien a été remplacé par un plus récent : utilisez le dernier e-mail reçu.",
+  "attendance.confirm.notEnrolled":
+    "Votre présence n'a pas pu être enregistrée : vous n'êtes plus inscrit à ce cours. Prévenez votre formateur.",
   "attendance.attest.open": "Marquer présent",
   "attendance.attest.reasonLabel": "Pourquoi marquer {name} présent sans scan ?",
   "attendance.attest.reasonHint":
