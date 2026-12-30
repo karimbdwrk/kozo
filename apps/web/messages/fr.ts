@@ -240,6 +240,16 @@ export const fr = {
   "planning.trainings.list.intro":
     "Votre catalogue : chaque formation est découpée en modules. Les groupes d'apprenants suivent une formation.",
   "planning.trainings.list.empty": "Aucune formation pour l'instant. Commencez par en créer une.",
+  "planning.trainings.list.archivedTitle": "Archivées",
+  "planning.trainings.list.archivedHint":
+    "Une formation archivée ne se propose plus pour de nouveaux groupes. Réactivez-la pour la retrouver.",
+  "planning.trainings.list.moduleOne": "1 module",
+  "planning.trainings.list.moduleMany": "{count} modules",
+  "planning.trainings.list.noModule": "Aucun module",
+  "planning.trainings.list.hours": "{hours} h",
+  "planning.trainings.list.cohortOne": "1 groupe",
+  "planning.trainings.list.cohortMany": "{count} groupes",
+  "planning.trainings.list.noCohort": "Aucun groupe",
   "planning.trainings.new.title": "Nouvelle formation",
   "planning.trainings.detailsTitle": "Informations de la formation",
   "planning.trainings.cohortsTitle": "Groupes de cette formation",
