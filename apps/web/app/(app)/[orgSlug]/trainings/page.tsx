@@ -6,28 +6,20 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { FormError } from "@/features/auth/components/form-error";
 import { can, requireCentre, requirePermission } from "@/features/centres/queries";
 import { setTrainingArchived } from "@/features/planning/actions";
+import {
+  CARD,
+  CARD_LIST,
+  firstLetter,
+  Initial,
+  PAGE_TITLE,
+  ROW,
+  STATIC_ROW,
+  STRETCHED,
+} from "@/features/planning/components/list-ui";
 import { PageMessages } from "@/features/planning/components/page-messages";
 import { summarizeTraining } from "@/features/planning/components/training-summary";
 import { listTrainingSummaries, type TrainingSummary } from "@/features/planning/queries";
 import { t } from "@/lib/i18n";
-
-// Pressed feedback is instant (no delay on the way in), colour only.
-const ROW =
-  "relative flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-muted/60 active:bg-muted active:duration-0";
-const CARD = "bg-card ring-foreground/10 overflow-hidden rounded-xl ring-1";
-
-function Initial({ name, muted }: { name: string; muted?: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={`flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold ${
-        muted ? "bg-muted text-muted-foreground" : "bg-foreground/[0.07] text-foreground"
-      }`}
-    >
-      {name.trim().charAt(0).toLocaleUpperCase("fr-FR")}
-    </span>
-  );
-}
 
 function Name({ training }: { training: TrainingSummary }) {
   return (
@@ -70,9 +62,7 @@ async function TrainingList({
     <div className="grid gap-6">
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="grid min-w-0 flex-1 basis-80 gap-1">
-          <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl">
-            {t("planning.trainings.list.title")}
-          </h1>
+          <h1 className={PAGE_TITLE}>{t("planning.trainings.list.title")}</h1>
           <p className="text-muted-foreground text-sm leading-relaxed">
             {t("planning.trainings.list.intro")}
           </p>
@@ -90,17 +80,14 @@ async function TrainingList({
           {addButton}
         </div>
       ) : (
-        <ul className={`${CARD} divide-foreground/10 divide-y`}>
+        <ul className={CARD_LIST}>
           {active.map((training) => (
             <li key={training.id} className={ROW}>
-              <Initial name={training.name} />
+              <Initial text={firstLetter(training.name)} />
               <div className="grid min-w-0 flex-1 gap-0.5">
                 <p className="font-medium [overflow-wrap:anywhere]">
                   {/* The whole row is the link (stretched over it). */}
-                  <Link
-                    href={`${base}/${training.id}`}
-                    className="focus-visible:after:ring-ring/50 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset"
-                  >
+                  <Link href={`${base}/${training.id}`} className={STRETCHED}>
                     <Name training={training} />
                   </Link>
                 </p>
@@ -127,10 +114,10 @@ async function TrainingList({
           <h2 id="archived-title" className="text-muted-foreground px-1 text-sm font-medium">
             {t("planning.trainings.list.archivedTitle")}
           </h2>
-          <ul className={`${CARD} divide-foreground/10 divide-y`}>
+          <ul className={CARD_LIST}>
             {archived.map((training) => (
-              <li key={training.id} className="flex items-center gap-3 px-4 py-3">
-                <Initial name={training.name} muted />
+              <li key={training.id} className={STATIC_ROW}>
+                <Initial text={firstLetter(training.name)} muted />
                 <div className="grid min-w-0 flex-1 gap-0.5">
                   <p className="text-muted-foreground font-medium [overflow-wrap:anywhere]">
                     <Name training={training} />

@@ -1,11 +1,10 @@
-import { ChevronLeft } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
 import { requireCentre, requirePermission } from "@/features/centres/queries";
 import { updateModule } from "@/features/planning/actions";
+import { BackLink, CARD, PAGE_TITLE } from "@/features/planning/components/list-ui";
 import { ModuleForm } from "@/features/planning/components/module-form";
 import { getModule, getTraining, toModuleFormValues } from "@/features/planning/queries";
 import { t } from "@/lib/i18n";
@@ -29,20 +28,12 @@ async function EditModule({
   return (
     <>
       <header className="grid gap-3">
-        <Link
-          href={`/${orgSlug}/trainings/${training.id}`}
-          className="text-muted-foreground hover:text-foreground -ml-1 inline-flex w-fit max-w-full items-center gap-0.5 rounded-md py-1 pr-2 text-sm transition-colors duration-150"
-        >
-          <ChevronLeft aria-hidden className="size-4 shrink-0" />
-          <span className="truncate">
-            {t("planning.modules.back").replace("{training}", training.name)}
-          </span>
-        </Link>
-        <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl">
-          {t("planning.modules.edit.title")}
-        </h1>
+        <BackLink href={`/${orgSlug}/trainings/${training.id}`}>
+          {t("planning.modules.back").replace("{training}", training.name)}
+        </BackLink>
+        <h1 className={PAGE_TITLE}>{t("planning.modules.edit.title")}</h1>
       </header>
-      <div className="bg-card ring-foreground/10 rounded-xl p-4 ring-1 sm:p-5">
+      <div className={`${CARD} p-4 sm:p-5`}>
         <ModuleForm
           action={updateModule.bind(null, orgSlug, training.id, module.id)}
           defaultValues={toModuleFormValues(module)}
