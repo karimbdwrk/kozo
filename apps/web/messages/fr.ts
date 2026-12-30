@@ -565,13 +565,13 @@ export const fr = {
   "account.actions.changePassword": "Changer mon mot de passe",
   "account.notices.nameSaved": "Vos informations ont été enregistrées.",
   "account.notices.passwordChanged": "Votre mot de passe a été changé.",
-  "account.security.totpOn": "Double authentification activée.",
-  "account.security.totpOff": "Double authentification non activée.",
   "account.security.lostDevice":
     "Nouveau téléphone ou application perdue ? Contactez le support de Kozo pour réinitialiser votre double authentification.",
   "account.centres.empty": "Vous n'êtes membre d'aucun centre pour l'instant.",
   "account.centres.unavailable": "Centre (accès non actif)",
-  "account.centres.open": "Ouvrir",
+  "account.security.totpLabel": "Double authentification",
+  "account.security.on": "Activée",
+  "account.security.off": "Désactivée",
   "attendance.board.qrTitle": "QR code",
   "attendance.board.qrAlt": "QR code d'émargement, il change toutes les 15 secondes",
   "attendance.board.qrHint":
