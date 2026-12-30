@@ -44,9 +44,12 @@ export function ModuleForm({
       }
       onSubmit={form.handleSubmit(() => submit(form.getValues()))}
     >
-      <div className={inline ? "sm:col-span-3" : undefined}>
-        <FormError error={state.error} />
-      </div>
+      {/* Only takes a grid row when there is something to say. */}
+      {state.error ? (
+        <div className={inline ? "sm:col-span-3" : undefined}>
+          <FormError error={state.error} />
+        </div>
+      ) : null}
       <FormField
         id="module-name"
         label={t("planning.modules.fields.name")}

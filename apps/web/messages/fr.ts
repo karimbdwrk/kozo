@@ -236,6 +236,7 @@ export const fr = {
   "planning.errors.notFound": "Cet élément n'existe pas ou a été archivé.",
 
   "planning.trainings.back": "← Retour aux formations",
+  "planning.trainings.backShort": "Formations",
   "planning.trainings.list.title": "Formations",
   "planning.trainings.list.intro":
     "Votre catalogue : chaque formation est découpée en modules. Les groupes d'apprenants suivent une formation.",
@@ -254,6 +255,7 @@ export const fr = {
   "planning.trainings.detailsTitle": "Informations de la formation",
   "planning.trainings.cohortsTitle": "Groupes de cette formation",
   "planning.trainings.noCohort": "Aucun groupe ne suit encore cette formation.",
+  "planning.trainings.cohortNoPeriod": "Dates non renseignées",
   "planning.trainings.fields.name": "Nom de la formation",
   "planning.trainings.fields.nameHint":
     "Exemple : Bureautique, Comptabilité, Anglais professionnel",
@@ -265,12 +267,11 @@ export const fr = {
 
   "planning.modules.title": "Modules",
   "planning.modules.intro": "Les parties de la formation. Chaque cours portera sur un module.",
-  "planning.modules.total": "Total prévu : {hours}.",
+  "planning.modules.archivedTitle": "Modules archivés",
   "planning.modules.empty": "Aucun module pour l'instant.",
   "planning.modules.addTitle": "Ajouter un module",
-  "planning.modules.back": "← Retour à {training}",
+  "planning.modules.back": "{training}",
   "planning.modules.edit.title": "Modifier le module",
-  "planning.modules.list.hours": "{hours} h",
   "planning.modules.fields.name": "Nom du module",
   "planning.modules.fields.plannedHours": "Heures prévues (facultatif)",
   "planning.modules.fields.plannedHoursHint": "Exemple : 14 ou 10,5",

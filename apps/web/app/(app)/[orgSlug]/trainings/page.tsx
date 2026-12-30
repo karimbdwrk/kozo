@@ -7,34 +7,9 @@ import { FormError } from "@/features/auth/components/form-error";
 import { can, requireCentre, requirePermission } from "@/features/centres/queries";
 import { setTrainingArchived } from "@/features/planning/actions";
 import { PageMessages } from "@/features/planning/components/page-messages";
+import { summarizeTraining } from "@/features/planning/components/training-summary";
 import { listTrainingSummaries, type TrainingSummary } from "@/features/planning/queries";
 import { t } from "@/lib/i18n";
-
-const hoursFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-
-// "4 modules · 32 h · 2 groupes": what a training holds, without opening it.
-function summaryOf(training: TrainingSummary): string {
-  const modules =
-    training.moduleCount === 0
-      ? t("planning.trainings.list.noModule")
-      : training.moduleCount === 1
-        ? t("planning.trainings.list.moduleOne")
-        : t("planning.trainings.list.moduleMany").replace("{count}", String(training.moduleCount));
-  const hours =
-    training.plannedHours > 0
-      ? t("planning.trainings.list.hours").replace(
-          "{hours}",
-          hoursFormat.format(training.plannedHours),
-        )
-      : null;
-  const cohorts =
-    training.cohortCount === 0
-      ? t("planning.trainings.list.noCohort")
-      : training.cohortCount === 1
-        ? t("planning.trainings.list.cohortOne")
-        : t("planning.trainings.list.cohortMany").replace("{count}", String(training.cohortCount));
-  return [modules, hours, cohorts].filter(Boolean).join(" · ");
-}
 
 // Pressed feedback is instant (no delay on the way in), colour only.
 const ROW =
@@ -129,7 +104,7 @@ async function TrainingList({
                     <Name training={training} />
                   </Link>
                 </p>
-                <p className="text-muted-foreground text-sm">{summaryOf(training)}</p>
+                <p className="text-muted-foreground text-sm">{summarizeTraining(training)}</p>
               </div>
               {canUpdate ? (
                 <form
@@ -160,7 +135,7 @@ async function TrainingList({
                   <p className="text-muted-foreground font-medium [overflow-wrap:anywhere]">
                     <Name training={training} />
                   </p>
-                  <p className="text-muted-foreground text-sm">{summaryOf(training)}</p>
+                  <p className="text-muted-foreground text-sm">{summarizeTraining(training)}</p>
                 </div>
                 {canUpdate ? (
                   <form action={setTrainingArchived.bind(null, orgSlug, training.id, false)}>
